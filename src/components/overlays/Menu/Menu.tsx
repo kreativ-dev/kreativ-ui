@@ -263,8 +263,10 @@ export interface ItemBaseProps extends Omit<
   onSelect?: (event: Event) => void;
 }
 
-const labelOf = (textValue: string | undefined, children: React.ReactNode) =>
-  textValue ?? (typeof children === "string" ? children : null);
+export const labelOf = (
+  textValue: string | undefined,
+  children: React.ReactNode,
+) => textValue ?? (typeof children === "string" ? children : null);
 
 /** Select-and-close for plain items; persistent items skip the close. */
 function activate(
@@ -280,7 +282,7 @@ function activate(
   }
 }
 
-function useItemProps(
+export function useItemProps(
   part: string,
   { disabled, textValue, children, onSelect, onClick, ...rest }: ItemBaseProps,
   forwardedRef: React.ForwardedRef<HTMLButtonElement>,
@@ -585,7 +587,6 @@ const MenuSubTrigger = createComponent<MenuSubTriggerProps, HTMLButtonElement>({
   render: (props, ref) => <MenuSubTriggerView {...props} forwardedRef={ref} />,
 });
 
-export { useItemProps, labelOf }; 
 export const Menu = {
   Root: MenuRoot,
   Trigger: MenuTrigger,

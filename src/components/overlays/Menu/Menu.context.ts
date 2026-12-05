@@ -7,11 +7,11 @@ import type {
 
 type Interactions = ReturnType<typeof useInteractions>;
 type Floating = ReturnType<typeof useFloating>;
-
+export type SetOpenDispatch = React.Dispatch<React.SetStateAction<boolean>>;
 /** One per menu LEVEL: the Root is level 0, every Menu.Sub adds a level. */
 export interface MenuLevel {
   open: boolean;
-  setOpen: (open: boolean) => void;
+  setOpen: SetOpenDispatch;
   nested: boolean;
   refs: Floating["refs"];
   floatingStyles: React.CSSProperties;
