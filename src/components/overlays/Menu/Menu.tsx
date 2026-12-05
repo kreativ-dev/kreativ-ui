@@ -282,12 +282,21 @@ function activate(
   }
 }
 
+type UseItemPropsReturn = {
+  ctx: MenuLevel;
+  domProps: React.ComponentPropsWithoutRef<"button"> & {
+    ref: React.Ref<HTMLButtonElement>;
+    "data-active"?: boolean;
+    "data-disabled"?: boolean;
+  };
+};
+
 export function useItemProps(
   part: string,
   { disabled, textValue, children, onSelect, onClick, ...rest }: ItemBaseProps,
   forwardedRef: React.ForwardedRef<HTMLButtonElement>,
   opts: { role: string; close: boolean; onActivate?: () => void },
-) {
+): UseItemPropsReturn {
   const ctx = useMenuContext(part);
   const item = useListItem({
     label: disabled ? null : labelOf(textValue, children),

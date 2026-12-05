@@ -4,8 +4,12 @@ import {
   type BundledLanguage,
   type BundledTheme,
   type Highlighter,
+  type ShikiTransformer,
 } from "shiki";
-import { KUI_SYNTAX_THEME_NAME, kuiSyntaxTheme } from "./SyntaxHighlighter.tokens";
+import {
+  KUI_SYNTAX_THEME_NAME,
+  kuiSyntaxTheme,
+} from "./SyntaxHighlighter.tokens";
 import type { SyntaxLanguage, SyntaxTheme } from "./SyntaxHighlighter.types";
 
 /**
@@ -56,13 +60,16 @@ export async function highlight(o: HighlightOptions): Promise<string> {
 
   const hl = await getHighlighter();
 
-  const themeNames = typeof o.theme === "string" ? [o.theme] : [o.theme.light, o.theme.dark];
+  const themeNames =
+    typeof o.theme === "string" ? [o.theme] : [o.theme.light, o.theme.dark];
   const loadedThemes = hl.getLoadedThemes();
   await Promise.all(
     themeNames
       .filter((n) => !loadedThemes.includes(n))
       .map((n) =>
-        n === KUI_SYNTAX_THEME_NAME ? hl.loadTheme(kuiSyntaxTheme) : hl.loadTheme(n as BundledTheme),
+        n === KUI_SYNTAX_THEME_NAME
+          ? hl.loadTheme(kuiSyntaxTheme)
+          : hl.loadTheme(n as BundledTheme),
       ),
   );
 
@@ -75,12 +82,16 @@ export async function highlight(o: HighlightOptions): Promise<string> {
     await hl.loadLanguage(lang);
   }
 
-  const transformers = [
+  const transformers: ShikiTransformer[] = [
     {
-      line(this: { addClassToHast: (n: unknown, c: string) => void }, node: any, line: number) {
+      line(node, line) {
         node.properties["data-line"] = line;
+
         const cls = o.lineClasses[line - 1];
-        if (cls) this.addClassToHast(node, cls);
+
+        if (cls) {
+          this.addClassToHast(node, cls);
+        }
       },
     },
   ];

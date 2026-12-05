@@ -1,8 +1,5 @@
-// src/components/Shape/types.ts
-
+import type { BaseColor } from "@splenddev/kreativ-core";
 import type { ReactNode, CSSProperties } from "react";
-import type { BaseColor } from "../../types/color"; // adjust to actual shared color type path
-
 /** cornerRadius: single number (uniform) or per-vertex array. Polygon/star only. */
 export type CornerRadius = number | number[];
 
