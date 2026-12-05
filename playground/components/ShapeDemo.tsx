@@ -251,7 +251,7 @@ export function ShapeDemo() {
         cornerRadius={cornerRadius}
         {...starOverrides}
         {...sizeProps}
-        bg={"colors.brand"}
+        bg={bg}
         border={borderWidth > 0 ? `${borderWidth}px solid` : undefined}
         borderColor={borderWidth > 0 ? borderColor : undefined}
         aria-label={accessibleName ? `A ${modeLabel} shape` : undefined}

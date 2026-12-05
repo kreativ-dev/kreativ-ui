@@ -34,3 +34,4 @@ export {
   useValidateChildren,
   warnOnFlatCompoundConflict,
 } from "@splenddev/kreativ-core/utils";
+export { resolveColorToken } from "./resolveColorToken";
