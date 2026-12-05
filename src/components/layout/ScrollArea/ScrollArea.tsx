@@ -44,6 +44,10 @@ import {
   isResponsiveValue,
 } from "@/utils";
 import { useResponsiveStyles } from "@/hooks";
+import type {
+  OverscrollBehaviorProp,
+  OverscrollValue,
+} from "@/types";
 
 function shouldFade(
   fadeEdges: ScrollAreaProps["fadeEdges"],
@@ -52,6 +56,18 @@ function shouldFade(
   if (fadeEdges === true) return true;
   if (!fadeEdges) return false;
   return !!fadeEdges[edge];
+}
+
+function resolveOverscroll(value: OverscrollBehaviorProp): {
+  x?: OverscrollValue;
+  y?: OverscrollValue;
+} {
+  if (value === false) return {};
+  if (typeof value === "string") return { x: value, y: value };
+  return {
+    x: value.x === false ? undefined : value.x,
+    y: value.y === false ? undefined : value.y,
+  };
 }
 
 const ScrollAreaRoot = createComponent<
@@ -80,7 +96,7 @@ const ScrollAreaRoot = createComponent<
       scrollbarVariant = "thin",
       fadeEdges = false,
       fadeSize = "24px",
-      overscrollBehavior = "contain",
+      overscrollBehavior = false,
       snap = "none",
       snapAlign = "start",
       dragToScroll = false,
@@ -100,6 +116,7 @@ const ScrollAreaRoot = createComponent<
     const { theme } = useTheme();
     const [engine] = useState(() => new ScrollEngine());
     const motionGated = isMotionGated(rest);
+    const overscroll = resolveOverscroll(overscrollBehavior);
     const snapActive = motionGated ? "none" : snap;
     const dragActive = motionGated ? false : dragToScroll;
 
@@ -326,7 +343,8 @@ const ScrollAreaRoot = createComponent<
           style={
             {
               ...responsiveDims.inlineStyle,
-              overscrollBehavior,
+              overscrollBehaviorX: overscroll.x,
+              overscrollBehaviorY: overscroll.y,
               scrollSnapType:
                 snapActive !== "none" ? `${snapAxis} ${snapActive}` : undefined,
               "--kui-scroll-fade-size": fadeSizeValue,

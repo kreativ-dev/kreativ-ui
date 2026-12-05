@@ -5,3 +5,6 @@ export * from "./Grid";
 export * from "./Card";
 export * from "./ScrollArea";
 export * from "./Box";
+export * from "./Table";
+export * from "./Resizable";
+export * from "./Shape";

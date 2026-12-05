@@ -86,7 +86,7 @@
     "dist"
   ],
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --port 5174",
     "test": "vitest",
     "build": "tsup && npm run build:css",
     "build:css": "npx @tailwindcss/cli -i ./src/styles/index.css -o ./dist/styles/index.css --minify",
@@ -98,13 +98,14 @@
   },
   "dependencies": {
     "@floating-ui/react": "^0.27.20",
-    "@splenddev/kreativ-core": "^0.1.26",
+    "@splenddev/kreativ-core": "^0.1.30",
     "@testing-library/react": "^16.3.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.42.2",
     "lucide-react": "^1.25.0",
     "react-remove-scroll": "^2.7.2",
+    "shiki": "^4.6.0",
     "tailwind-merge": "^3.6.0",
     "vitest": "^5.1.0"
   },

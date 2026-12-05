@@ -2,9 +2,10 @@
 import * as React from "react";
 import { CarouselContext } from "./Carousel.context";
 import { useControllableState } from "@/hooks";
-import { createComponent, useTheme } from "@splenddev/kreativ-core";
+import { createComponent, ResponsiveValue, useTheme } from "@splenddev/kreativ-core";
 import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
 import type { CarouselWindow, CarouselContextValue } from "./Carousel.context";
+import { SpaceValue } from "@/types";
 
 const MIN_VISIBLE = 0.05;
 const EPS = 1e-6;
@@ -89,8 +90,11 @@ export interface CarouselRootProps extends Omit<
   pauseOnFocus?: boolean;
 
   /** Slides visible at once. Fractions peek the next slide (1.5). Default 1. */ slidesPerView?: number;
-  /** Space between slides (number = px, or any CSS length). Default 0. */
-  gap?: number | string;
+  /**
+   * `gap` on both axes. Token (`"sm"`), pixel number (`24`), or raw length (`"24px"`).
+   * Overridden per axis by `gapX` / `gapY`.
+   */
+  gap?: ResponsiveValue<SpaceValue>;
 
   /** Extra recipe variant groups (e.g. from extendRecipe). Typed props win on collision. */
   recipeProps?: Record<string, string>;

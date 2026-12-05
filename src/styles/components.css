@@ -192,7 +192,6 @@
   display: flex;
   min-width: 0;
   flex: 1 1 0%;
-  font-family: var(--font-sans);
   background-color: transparent;
   border-width: 0;
   outline: none;
@@ -361,4 +360,107 @@
 
   scroll-snap-type: none !important;
   scroll-behavior: auto !important;
+}
+
+@utility kui-table {
+  /* --kui-table-tint is set by the color prop (channels); falls back to text */
+  --kui-table-stripe: color-mix(
+    in oklab,
+    rgb(var(--kui-table-tint, var(--kui-colors-text))) 6%,
+    rgb(var(--kui-colors-surface))
+  );
+  --kui-table-hover: color-mix(
+    in oklab,
+    rgb(var(--kui-table-tint, var(--kui-colors-text))) 12%,
+    rgb(var(--kui-colors-surface))
+  );
+
+  & thead tr,
+  & tbody tr {
+    background: var(--kui-table-row-bg, rgb(var(--kui-colors-surface)));
+  }
+  &[data-variant="stripe"] tbody tr:nth-child(even) {
+    --kui-table-row-bg: var(--kui-table-stripe);
+  }
+  & tbody tr:hover {
+    --kui-table-row-bg: var(--kui-table-hover);
+  }
+}
+
+/* inherit the row's opaque background so pinned cells match stripe/hover */
+@utility kui-table-sticky-cell {
+  background: inherit;
+}
+@utility kui-table-sticky-header {
+  background: rgb(var(--kui-colors-surface));
+}
+
+@utility kui-table-cell {
+  @apply align-middle;
+}
+
+@utility kui-table-stack-cell {
+  @apply min-w-0;
+}
+
+@utility kui-table-stack-cell-label {
+  @apply font-medium leading-tight;
+}
+
+@utility kui-table-stack-cell-value {
+  @apply min-w-0 wrap-break-word text-sm;
+}
+
+@utility kui-table-stack-cell-flat {
+  @apply min-w-0;
+}
+
+@utility kui-syntax {
+  & pre {
+    margin: 0;
+    overflow-x: auto;
+    tab-size: 2;
+    background: transparent !important;
+  }
+  & pre {
+    @apply kui-scrollbar;
+  }
+  & code {
+    display: grid;
+    min-width: max-content;
+    font: inherit;
+  }
+  & .line {
+    min-height: 1lh;
+  }
+
+  &[data-dual] span {
+    color: var(--shiki-light);
+  }
+  :is(.dark, [data-theme="dark"]) &[data-dual] span {
+    color: var(--shiki-dark);
+  }
+}
+
+@utility kui-code-lines {
+  & .line {
+    padding-inline: var(--kui-code-pad, 1rem);
+  }
+  &[data-line-numbers] code {
+    counter-reset: kui-line;
+  }
+  &[data-line-numbers] .line::before {
+    counter-increment: kui-line;
+    content: counter(kui-line);
+    display: inline-block;
+    width: 3ch;
+    margin-right: 1.5ch;
+    text-align: right;
+    color: color-mix(in srgb, currentColor 40%, transparent);
+    user-select: none;
+  }
+  & .kui-line-highlighted {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    box-shadow: inset 2px 0 0 color-mix(in srgb, currentColor 50%, transparent);
+  }
 }

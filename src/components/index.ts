@@ -11,3 +11,7 @@ export * from "./feedback";
 export * from "./overlays";
 
 export * from "./typography";
+
+export * from "./data-display";
+
+export * from "./code";

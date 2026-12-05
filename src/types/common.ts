@@ -62,3 +62,12 @@ export type FeedbackStatus =
 export interface FeedbackStatusProps {
   status?: FeedbackStatus;
 }
+
+export type OverscrollValue = "auto" | "contain" | "none";
+
+export type AxisOverscroll = OverscrollValue | false;
+
+export type OverscrollBehaviorProp =
+  | false
+  | OverscrollValue
+  | { x?: AxisOverscroll; y?: AxisOverscroll };

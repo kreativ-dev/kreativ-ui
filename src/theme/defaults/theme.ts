@@ -44,6 +44,11 @@ import { tooltipRecipes } from "@/components/overlays/Tooltip/Tooltip.recipe";
 import { confirmRecipes } from "../../components/overlays/Confirm/Confirm.recipe";
 import { menuRecipes } from "@/components/overlays/Menu/Menu.recipe";
 import { carouselRecipes } from "@/components/overlays/Carousel/Carousel.recipe";
+import { textRecipe } from "@/components/typography/Text/Text.recipe";
+import { headingRecipe } from "@/components/typography/Heading/Heading.recipe";
+import { tableRecipes } from "@/components/layout/Table/Table.recipe";
+import { codeBlockRecipes } from "@/components/code/CodeBlock/CodeBlock.recipe";
+import { resizableRecipes } from "@/components/layout/Resizable/Resizable.recipe";
 
 export const defaultRecipes = {
   Box: boxRecipe,
@@ -58,6 +63,8 @@ export const defaultRecipes = {
   Switch: switchRecipe,
   Container: containerRecipe,
   Link: linkRecipe,
+  Text: textRecipe,
+  Heading: headingRecipe,
   RepeaterRemove: repeaterRemoveRecipe,
   RepeaterMoveUp: repeaterMoveUpRecipe,
   RepeaterMoveDown: repeaterMoveDownRecipe,
@@ -80,6 +87,9 @@ export const defaultRecipes = {
   ...confirmRecipes,
   ...menuRecipes,
   ...carouselRecipes,
+  ...tableRecipes,
+  ...codeBlockRecipes,
+  ...resizableRecipes,
 } satisfies RecipeCollection;
 
 export const defaultTheme = defineTheme({

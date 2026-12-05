@@ -1,5 +1,10 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
-import type { InputVariant, InputSize } from "../Input/Input.types";
+import type {
+  ButtonHTMLAttributes,
+  CSSProperties,
+  HTMLAttributes,
+  ReactNode,
+} from "react";
+import type { InputVariant } from "../Input/Input.types";
 import type {
   BaseProps,
   ClearableProps,
@@ -10,6 +15,7 @@ import type {
   ValueProps,
   VariantProps,
 } from "@splenddev/kreativ-core";
+import { ItemBaseProps } from "@/components/overlays/Menu/Menu";
 
 export interface SelectRootProps
   extends
@@ -18,7 +24,7 @@ export interface SelectRootProps
       "onChange" | "children" | "defaultValue"
     >,
     Omit<BaseProps, "children">,
-    Omit<SizeProps, "size">,
+    SizeProps,
     ValueProps<string | undefined>,
     VariantProps<InputVariant>,
     DisabledProps,
@@ -28,29 +34,33 @@ export interface SelectRootProps
   placeholder?: string;
   required?: boolean;
   name?: string;
-  size?: InputSize;
   children: ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export interface SelectTriggerProps
   extends
     Omit<ButtonHTMLAttributes<HTMLButtonElement>, "value" | "className">,
-    Styleable {}
-
-export interface SelectContentProps
-  extends Omit<HTMLAttributes<HTMLDivElement>, "className">, Styleable {}
+    Styleable {
+  startIcon?: ReactNode;
+}
 
 export interface SelectItemProps
-  extends
-    Omit<HTMLAttributes<HTMLDivElement>, "children" | "className">,
-    DisabledProps,
-    Styleable {
+  extends Omit<ItemBaseProps, "children">, Styleable {
   value: string;
   children: ReactNode;
 }
 
+export interface SelectContentProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "className">, Styleable {
+  maxHeight?: number | string;
+}
+
 export interface SelectValueProps extends Styleable {
   placeholder?: string;
+  style?: CSSProperties;
 }
 
 export interface SelectGroupProps

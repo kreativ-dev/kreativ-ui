@@ -1,5 +1,9 @@
 import type { ElementType, HTMLAttributes, UIEvent } from "react";
-import type { ResponsiveValue, BaseProps } from "@/types";
+import type {
+  ResponsiveValue,
+  BaseProps,
+  OverscrollBehaviorProp,
+} from "@/types";
 
 /** Scroll axis. `"both"` overflows on x and y. */
 export type ScrollDirection = "vertical" | "horizontal" | "both";
@@ -99,10 +103,10 @@ export interface ScrollAreaProps extends BaseProps {
   fadeSize?: string | number;
 
   /**
-   * `overscroll-behavior`. `"contain"` stops scroll chaining to the parent.
-   * @default "contain"
+   * A single value applies to both axes. An object sets each axis independently;
+   * an omitted axis falls back to the direction-based default.
    */
-  overscrollBehavior?: "auto" | "contain" | "none";
+  overscrollBehavior?: OverscrollBehaviorProp;
 
   /**
    * `scroll-snap-type`. `"none"` disables snapping.

@@ -179,6 +179,7 @@ export const defaultTokens = {
     "2xl": defineToken("1.5rem"),
     "3xl": defineToken("1.875rem"),
     "4xl": defineToken("2.25rem"),
+    "5xl": defineToken("3rem"),
   },
   fontWeights: {
     normal: defineToken("400"),

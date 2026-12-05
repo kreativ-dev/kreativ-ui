@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { cn } from "@/utils/cn";
 import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
@@ -10,41 +10,95 @@ import { ResponsiveStyle } from "../../internal/ResponsiveStyle";
 import { useOptionalButtonGroupContext } from "../ButtonGroup";
 import { useTheme } from "@splenddev/kreativ-core";
 import {
+  useProviderDefaults,
   useResponsiveStyles,
   useSizeStyle,
   useSizeToken,
   useTypography,
 } from "@splenddev/kreativ-core/hooks";
+import {
+  createComponent,
+  createFromProps,
+} from "@splenddev/kreativ-core/utils";
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
+/**
+ * A clickable action. Supports solid, outline and other variants, brand and
+ * status colors, theme-driven sizes, left/right icons, a loading state and an
+ * icon-only mode.
+ *
+ * @remarks
+ * Inside a `ButtonGroup`, the button inherits the group's `size` unless you pass
+ * your own. Any prop can be given a project-wide default through the provider's
+ * `defaults` (for example `{ Button: { variant: "outline" } }`); props passed
+ * here always win. Use `render` to render your own element (such as a router
+ * link) while keeping Button's styling and states.
+ *
+ * @example
+ * ```tsx
+ * <Button variant="outline" color="brand" leftIcon={<PlusIcon />}>
+ *   New project
+ * </Button>
+ *
+ * <Button isLoading loadingText="Saving…">Save</Button>
+ * ```
+ */
+export const Button = createComponent<ButtonProps, HTMLButtonElement>({
+  displayName: "Button",
+  __kui: {
+    role: "action",
+    skeleton: "rect",
+    video: {
+      id: "button",
+      safe: true,
+      acceptsChildren: false,
+      controlled: ["render", "isLoading"],
+    },
+    editableProps: [
+      { prop: "variant", group: "Appearance", label: "Variant" },
+      { prop: "color", group: "Appearance", label: "Color" },
+      { prop: "size", group: "Layout", label: "Size" },
+      { prop: "fullWidth", group: "Layout", label: "Full width" },
+      { prop: "iconOnly", group: "Layout", label: "Icon only" },
+      { prop: "loadingText", group: "Content", label: "Loading text" },
+      { prop: "isLoading", group: "State", label: "Loading" },
+      { prop: "disabled", group: "State", label: "Disabled" },
+    ],
+    typographyProp: { prop: "typography" },
+    sizeProp: { prop: "size" },
+  },
+
+  render: (props, ref) => {
+    const { theme } = useTheme();
+    const group = useOptionalButtonGroupContext();
+    const providerDefaults = useProviderDefaults("Button");
+
+    const {
       variant = "solid",
       color = "brand",
-      size,
+      size = "md",
       isLoading = false,
       leftIcon,
       rightIcon,
       fullWidth = false,
       disabled = false,
       typography: typographyName = "body",
+      loadingText = undefined,
       className,
       style,
       iconOnly,
       children,
       render,
       ...rest
-    },
-    ref,
-  ) => {
-    const { theme } = useTheme();
-    const typography = useTypography(typographyName);
-    const group = useOptionalButtonGroupContext();
+    } = createFromProps<ButtonProps>({
+      providerDefaults,
+      generatedProps: group?.size ? { size: group.size } : undefined,
+      consumerProps: props,
+    });
 
-    const resolvedSize = size ?? group?.size ?? "md";
+    const typography = useTypography(typographyName);
 
     const { style: sizeStyle, responsiveStyles } = useSizeStyle(
-      resolvedSize,
+      size,
       iconOnly,
       "button",
     );
@@ -52,7 +106,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const { attribute: responsiveAttribute, style: responsiveCss } =
       useResponsiveStyles(responsiveStyles);
 
-    const iconSize = useSizeToken(resolvedSize, "iconSize");
+    const iconSize = useSizeToken(size, "iconSize");
 
     const isDisabled = disabled || isLoading;
     const isInButtonGroup = group !== null;
@@ -87,10 +141,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {isLoading && (
           <span
             className="animate-kui-spin rounded-full border-2 border-current border-t-transparent"
-            style={{
-              width: iconSize,
-              height: iconSize,
-            }}
+            style={{ width: iconSize, height: iconSize }}
             aria-hidden="true"
           />
         )}
@@ -98,25 +149,23 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {!isLoading && leftIcon && (
           <span
             className="inline-flex shrink-0 items-center justify-center"
-            style={{
-              width: iconSize,
-              height: iconSize,
-            }}
+            style={{ width: iconSize, height: iconSize }}
             aria-hidden="true"
           >
             {leftIcon}
           </span>
         )}
 
-        {iconOnly && isLoading ? null : children}
+        {iconOnly && isLoading
+          ? null
+          : isLoading && loadingText
+            ? loadingText
+            : children}
 
         {!isLoading && rightIcon && (
           <span
             className="inline-flex shrink-0 items-center justify-center"
-            style={{
-              width: iconSize,
-              height: iconSize,
-            }}
+            style={{ width: iconSize, height: iconSize }}
             aria-hidden="true"
           >
             {rightIcon}
@@ -160,6 +209,4 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       </>
     );
   },
-);
-
-Button.displayName = "Button";
+});

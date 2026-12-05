@@ -26,10 +26,6 @@ import {
 } from "@splenddev/kreativ-core";
 import { useControllableState } from "@splenddev/kreativ-core/hooks";
 
-/* ───────────────────────── Root / Sub (pure context providers) ─────────────────────────
- * Neither renders a DOM node of its own, so neither goes through createComponent
- * (same precedent as Popover.Root / Calendar.Root). */
-
 export interface MenuRootProps {
   open?: boolean;
   defaultOpen?: boolean;
@@ -37,6 +33,9 @@ export interface MenuRootProps {
   placement?: Placement;
   offset?: number;
   children?: React.ReactNode;
+  role?: "menu" | "listbox";
+  selectedIndex?: number | null;
+  matchReferenceWidth?: boolean;
 }
 
 function LevelProvider({
@@ -88,8 +87,6 @@ function MenuPortal({ children }: { children?: React.ReactNode }) {
     </OverlayPortal>
   );
 }
-
-/* ───────────────────────── Trigger ───────────────────────── */
 
 export interface MenuTriggerProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean;
@@ -148,8 +145,6 @@ const MenuTrigger = createComponent<MenuTriggerProps, HTMLButtonElement>({
   render: (props, ref) => <MenuTriggerView {...props} forwardedRef={ref} />,
 });
 
-/* ───────────────────────── Content / SubContent ───────────────────────── */
-
 export interface MenuContentProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
    * Maximum height of the menu.
@@ -180,7 +175,6 @@ function MenuPanel({
       ),
     [forwardedRef, ctx.refs.setFloating],
   );
-
 
   if (!ctx.open) return null;
 
@@ -258,9 +252,7 @@ const MenuSubContent = createComponent<MenuContentProps, HTMLDivElement>({
   render: (props, ref) => <MenuPanel {...props} forwardedRef={ref} portal />,
 });
 
-/* ───────────────────────── Items ───────────────────────── */
-
-interface ItemBaseProps extends Omit<
+export interface ItemBaseProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
   "onSelect"
 > {
@@ -529,8 +521,6 @@ const MenuSeparator = createComponent<
   },
 });
 
-/* ───────────────────────── SubTrigger ───────────────────────── */
-
 export interface MenuSubTriggerProps extends Omit<ItemBaseProps, "onSelect"> {}
 
 function MenuSubTriggerView({
@@ -595,6 +585,7 @@ const MenuSubTrigger = createComponent<MenuSubTriggerProps, HTMLButtonElement>({
   render: (props, ref) => <MenuSubTriggerView {...props} forwardedRef={ref} />,
 });
 
+export { useItemProps, labelOf }; 
 export const Menu = {
   Root: MenuRoot,
   Trigger: MenuTrigger,

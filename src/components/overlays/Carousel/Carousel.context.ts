@@ -1,5 +1,7 @@
 import * as React from "react";
 import type { ScrollAreaHandle } from "@/components/layout/ScrollArea/ScrollArea.types";
+import { ResponsiveValue } from "@splenddev/kreativ-core";
+import { SpaceValue } from "@/types";
 
 export interface CarouselWindow {
   /** Visible slide-widths across the viewport. The divisor for slide width. */
@@ -25,7 +27,11 @@ export interface CarouselContextValue {
   /** Highest reachable leading index = max(count - slidesPerView, 0). */
   maxIndex: number;
   slidesPerView: number;
-  gap: number | string;
+  /**
+   * `gap` on both axes. Token (`"sm"`), pixel number (`24`), or raw length (`"24px"`).
+   * Overridden per axis by `gapX` / `gapY`.
+   */
+  gap?: ResponsiveValue<SpaceValue>;
   loop: boolean;
 
   /** The `autoplay` prop (is there anything to play/pause at all). */

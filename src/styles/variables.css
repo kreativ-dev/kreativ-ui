@@ -1,8 +1,5 @@
 :root {
-  --kui-font: "Inter var", system-ui, sans-serif;
-
-  --kui-input-height: 2.5rem;
-  --kui-input-padding: 1rem;
+  --kui-font: "Inter", system-ui, sans-serif;
 
   --kui-duration-fast: 150ms;
   --kui-duration-normal: 200ms;
@@ -18,7 +15,7 @@
   --kui-inherit-soft-bg: transparent;
 }
 
-[data-kui-theme] {
+[data-kreativ-ui-theme] {
   font-family: var(--kui-font, system-ui, -apple-system, sans-serif);
   min-height: 100vh;
 }

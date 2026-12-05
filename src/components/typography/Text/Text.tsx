@@ -1,10 +1,34 @@
-import { forwardRef } from "react";
-import { cn } from "@/utils/cn";
-import type { TextProps } from "./Text.types";
-import { useTheme } from "@splenddev/kreativ-core";
+"use client";
 
-export const Text = forwardRef<HTMLElement, TextProps>(
-  (
+import { useTheme } from "@splenddev/kreativ-core";
+import { useTypography } from "@splenddev/kreativ-core/hooks";
+import { createComponent } from "@splenddev/kreativ-core/utils";
+import { cn } from "@/utils";
+import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
+import type { TextProps } from "./Text.types";
+
+export const Text = createComponent<TextProps, HTMLElement>({
+  displayName: "Text",
+  __kui: {
+    role: "display",
+    video: {
+      id: "text",
+      safe: true,
+      acceptsChildren: false,
+    },
+    typographyProp: { prop: "typography" },
+    editableProps: [
+      { prop: "typography", group: "Appearance", label: "Typography" },
+      { prop: "color", group: "Appearance", label: "Color" },
+      { prop: "weight", group: "Appearance", label: "Weight" },
+      { prop: "italic", group: "Appearance", label: "Italic" },
+      { prop: "align", group: "Layout", label: "Align" },
+      { prop: "truncate", group: "Layout", label: "Truncate" },
+      { prop: "clampLines", group: "Layout", label: "Clamp lines" },
+      { prop: "children", group: "Content", label: "Text" },
+    ],
+  },
+  render: (
     {
       as: Tag = "p",
       typography: typographyName = "body",
@@ -22,39 +46,26 @@ export const Text = forwardRef<HTMLElement, TextProps>(
     ref,
   ) => {
     const { theme } = useTheme();
-    const textStyle =
-      theme.typography?.[typographyName] ?? theme.typography?.body;
-
-    const resolvedStyle: React.CSSProperties = {
-      fontFamily: textStyle?.fontFamily,
-      fontWeight: weight ? undefined : textStyle?.fontWeight,
-      lineHeight: textStyle?.lineHeight,
-      letterSpacing: textStyle?.letterSpacing,
-      color: color ? `var(--kui-${color}, ${color})` : undefined,
-      textAlign: align,
-      fontStyle: italic ? "italic" : undefined,
-      ...style,
-    };
+    const typographyStyle = useTypography(typographyName);
 
     return (
       <Tag
         ref={ref}
         className={cn(
-          "kui-text",
-          weight && `font-${weight}`,
-          truncate && "truncate",
-          clampLines && "overflow-hidden text-ellipsis",
+          resolveRecipe(theme.recipes.Text, {
+            align,
+            weight,
+            italic: !!italic,
+            truncate: !!truncate,
+            clamp: !!clampLines,
+          }),
           className,
         )}
         style={{
-          ...resolvedStyle,
-          ...(clampLines
-            ? {
-                display: "-webkit-box",
-                WebkitLineClamp: clampLines,
-                WebkitBoxOrient: "vertical",
-              }
-            : {}),
+          ...typographyStyle,
+          color: color ? `var(--kui-${color}, ${color})` : undefined,
+          WebkitLineClamp: clampLines,
+          ...style,
         }}
         {...rest}
       >
@@ -62,6 +73,4 @@ export const Text = forwardRef<HTMLElement, TextProps>(
       </Tag>
     );
   },
-);
-
-Text.displayName = "Text";
+});

@@ -5,6 +5,7 @@ import {
   offset,
   safePolygon,
   shift,
+  size,
   useClick,
   useDismiss,
   useFloating,
@@ -30,6 +31,9 @@ export interface UseMenuLevelOptions {
   placement?: Placement;
   offset?: number;
   maxHeight?: number | string;
+  role?: "menu" | "listbox";
+  selectedIndex?: number | null;
+  matchReferenceWidth?: boolean;
 }
 
 /** Everything a menu level (Root or Sub) needs, built on @floating-ui/react. */
@@ -52,6 +56,22 @@ export function useMenuLevel(opts: UseMenuLevelOptions): MenuLevel {
   const nodeId = useFloatingNodeId();
   const parentId = useFloatingParentNodeId();
 
+  const matchWidth = opts.matchReferenceWidth
+    ? [
+        {
+          ...size({
+            apply({ rects, elements }) {
+              elements.floating.style.setProperty(
+                "--kui-select-trigger-width",
+                `${rects.reference.width}px`,
+              );
+            },
+          }),
+          name: "matchReferenceWidth",
+        },
+      ]
+    : [];
+
   const { refs, floatingStyles, context } = useFloating({
     nodeId,
     open,
@@ -66,6 +86,7 @@ export function useMenuLevel(opts: UseMenuLevelOptions): MenuLevel {
       flip(),
       shift({ padding: 8 }),
       menuSize,
+      ...matchWidth,
     ],
     whileElementsMounted: autoUpdate,
   });
@@ -79,13 +100,14 @@ export function useMenuLevel(opts: UseMenuLevelOptions): MenuLevel {
     event: nested ? "click" : "mousedown",
     toggle: !nested,
   });
-  const role = useRole(context, { role: "menu" });
+  const role = useRole(context, { role: opts.role ?? "menu" });
 
   const dismiss = useDismiss(context, { bubbles: true });
 
   const listNavigation = useListNavigation(context, {
     listRef: elementsRef,
     activeIndex,
+    selectedIndex: opts.selectedIndex ?? null,
     nested,
     onNavigate: setActiveIndex,
   });

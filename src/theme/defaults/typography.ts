@@ -1,16 +1,55 @@
 import { defineTypography } from "@splenddev/kreativ-core";
 
 export const defaultTypography = defineTypography({
-  body: {
-    fontFamily: "{fonts.body}",
-    fontWeight: "{fontWeights.normal}",
+  // ── Display + headings (Heading reads h1–h6 by level) ─────────────
+  display: {
+    fontFamily: "{fonts.heading}",
+    fontSize: "{fontSizes.5xl}",
+    fontWeight: "{fontWeights.bold}",
+    lineHeight: "{lineHeights.tight}",
+    letterSpacing: "{letterSpacings.tighter}",
+  },
+  h1: {
+    fontFamily: "{fonts.heading}",
+    fontSize: "{fontSizes.4xl}",
+    fontWeight: "{fontWeights.bold}",
+    lineHeight: "{lineHeights.tight}",
+    letterSpacing: "{letterSpacings.tighter}",
+  },
+  h2: {
+    fontFamily: "{fonts.heading}",
+    fontSize: "{fontSizes.3xl}",
+    fontWeight: "{fontWeights.bold}",
+    lineHeight: "{lineHeights.tight}",
+    letterSpacing: "{letterSpacings.tight}",
+  },
+  h3: {
+    fontFamily: "{fonts.heading}",
+    fontSize: "{fontSizes.2xl}",
+    fontWeight: "{fontWeights.semibold}",
+    lineHeight: "{lineHeights.tight}",
+    letterSpacing: "{letterSpacings.tighter}",
+  },
+  h4: {
+    fontFamily: "{fonts.heading}",
+    fontSize: "{fontSizes.xl}",
+    fontWeight: "{fontWeights.semibold}",
+    lineHeight: "{lineHeights.tight}",
+  },
+  h5: {
+    fontFamily: "{fonts.heading}",
+    fontSize: "{fontSizes.lg}",
+    fontWeight: "{fontWeights.semibold}",
     lineHeight: "{lineHeights.normal}",
   },
-  bodySmall: {
-    fontFamily: "{fonts.body}",
-    fontWeight: "{fontWeights.normal}",
+  h6: {
+    fontFamily: "{fonts.heading}",
+    fontSize: "{fontSizes.md}",
+    fontWeight: "{fontWeights.semibold}",
     lineHeight: "{lineHeights.normal}",
   },
+
+  // kept for existing consumers
   heading: {
     fontFamily: "{fonts.heading}",
     fontSize: "{fontSizes.2xl}",
@@ -23,10 +62,50 @@ export const defaultTypography = defineTypography({
     fontWeight: "{fontWeights.semibold}",
     lineHeight: "{lineHeights.tight}",
   },
+
+  // ── Body ──────────────────────────────────────────────────────────
+  lead: {
+    fontFamily: "{fonts.body}",
+    fontSize: "{fontSizes.xl}",
+    fontWeight: "{fontWeights.normal}",
+    lineHeight: "{lineHeights.relaxed}",
+  },
+  bodyLarge: {
+    fontFamily: "{fonts.body}",
+    fontSize: "{fontSizes.lg}",
+    fontWeight: "{fontWeights.normal}",
+    lineHeight: "{lineHeights.normal}",
+  },
+  body: {
+    fontFamily: "{fonts.body}",
+    fontWeight: "{fontWeights.normal}",
+    lineHeight: "{lineHeights.normal}",
+  },
+  bodySmall: {
+    fontFamily: "{fonts.body}",
+    fontSize: "{fontSizes.sm}",
+    fontWeight: "{fontWeights.normal}",
+    lineHeight: "{lineHeights.normal}",
+  },
+
+  // ── UI text ───────────────────────────────────────────────────────
   label: {
     fontFamily: "{fonts.body}",
     fontWeight: "{fontWeights.medium}",
     lineHeight: "{lineHeights.normal}",
+  },
+  labelSmall: {
+    fontFamily: "{fonts.body}",
+    fontSize: "{fontSizes.sm}",
+    fontWeight: "{fontWeights.medium}",
+    lineHeight: "{lineHeights.normal}",
+  },
+  overline: {
+    fontFamily: "{fonts.body}",
+    fontSize: "{fontSizes.xs}",
+    fontWeight: "{fontWeights.semibold}",
+    lineHeight: "{lineHeights.normal}",
+    letterSpacing: "{letterSpacings.wide}",
   },
   caption: {
     fontFamily: "{fonts.body}",
@@ -40,7 +119,14 @@ export const defaultTypography = defineTypography({
     fontWeight: "{fontWeights.normal}",
     lineHeight: "{lineHeights.normal}",
   },
+  monoLarge: {
+    fontFamily: "{fonts.mono}",
+    fontSize: "{fontSizes.sm}",
+    fontWeight: "{fontWeights.normal}",
+    lineHeight: "{lineHeights.normal}",
+  },
 
+  // ── Size scale (consumed by useSizeStyle / sizeProp) ──────────────
   sizeXs: {
     fontFamily: "{fonts.body}",
     fontSize: "{fontSizes.xs}",
@@ -61,7 +147,7 @@ export const defaultTypography = defineTypography({
   },
   sizeLg: {
     fontFamily: "{fonts.body}",
-    fontSize: "{fontSizes.md}",
+    fontSize: "{fontSizes.lg}",
     fontWeight: "{fontWeights.normal}",
     lineHeight: "{lineHeights.normal}",
   },

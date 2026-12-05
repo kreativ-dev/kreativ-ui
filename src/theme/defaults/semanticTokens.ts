@@ -67,5 +67,64 @@ export const defaultSemanticTokens = {
     infoHover: defineSemanticToken("{colors.cyan.600}", "{colors.cyan.300}"),
 
     shadowColor: defineSemanticToken("{colors.gray.200}", "{colors.gray.600}"),
+
+    syntaxKeyword: defineSemanticToken(
+      "{colors.violet.700}",
+      "{colors.violet.300}",
+    ),
+
+    syntaxComment: defineSemanticToken(
+      "{colors.gray.500}",
+      "{colors.gray.500}",
+    ),
+
+    syntaxVariable: defineSemanticToken(
+      "{colors.gray.800}",
+      "{colors.gray.200}",
+    ),
+
+    syntaxOperator: defineSemanticToken(
+      "{colors.violet.700}",
+      "{colors.violet.300}",
+    ),
+
+    syntaxPunctuation: defineSemanticToken(
+      "{colors.gray.600}",
+      "{colors.gray.400}",
+    ),
+
+    syntaxString: defineSemanticToken(
+      "{colors.green.700}",
+      "{colors.green.300}",
+    ),
+
+    syntaxNumber: defineSemanticToken(
+      "{colors.orange.700}",
+      "{colors.orange.300}",
+    ),
+
+    syntaxFunction: defineSemanticToken(
+      "{colors.blue.700}",
+      "{colors.blue.300}",
+    ),
+
+    syntaxType: defineSemanticToken("{colors.cyan.700}", "{colors.cyan.300}"),
+
+    syntaxProperty: defineSemanticToken(
+      "{colors.blue.700}",
+      "{colors.blue.300}",
+    ),
+
+    syntaxConstant: defineSemanticToken(
+      "{colors.orange.700}",
+      "{colors.orange.300}",
+    ),
+
+    syntaxTag: defineSemanticToken("{colors.red.700}", "{colors.red.300}"),
+
+    syntaxAttribute: defineSemanticToken(
+      "{colors.cyan.700}",
+      "{colors.cyan.300}",
+    ),
   },
 } satisfies SemanticTokens;

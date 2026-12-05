@@ -68,7 +68,7 @@ export type BaseInputProps = Omit<
 
 export type InputVariant = "outline" | "filled" | "ghost";
 
-export type InputSize = "xs" | "sm" | "md" | "lg";
+export type InputSize = "2xs" | "xs" | "sm" | "md" | "lg";
 
 export type InputKind =
   | "text"

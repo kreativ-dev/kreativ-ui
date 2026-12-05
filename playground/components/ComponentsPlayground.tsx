@@ -27,14 +27,30 @@ import { MenuDemo } from "./MenuDemo";
 import { ConfirmDemo } from "./ConfirmDemo";
 import { ActionGuardDemo } from "./ActionGuardDemo";
 import { CarouselPlayground } from "./CarouselDemo";
+import { TablePlayground } from "./TableDemo";
+import { DataTablePlayground } from "./DataTablePlayground";
+import { CodeBlockDemo } from "./CodeBlockDemo";
+import { SyntaxHighlighterDemo } from "./SyntaxHighlighterDemo";
+import { ResizableDemo } from "./ResizableDemo";
+import { ShapeDemo } from "./ShapeDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
   { key: "grid", label: "Grid", render: () => <GridPlayground /> },
   {
-    key: "layout",
-    label: "Layout",
+    key: "flex",
+    label: "Flex",
     render: () => <FlexPlayground />,
+  },
+  {
+    key: "table",
+    label: "Table",
+    render: () => <TablePlayground />,
+  },
+  {
+    key: "data-table",
+    label: "Data Table",
+    render: () => <DataTablePlayground />,
   },
   {
     key: "theme-toggle",
@@ -82,6 +98,26 @@ const SECTIONS = [
     key: "repeater",
     label: "Repeater",
     render: () => <RepeaterPlayground />,
+  },
+  {
+    key: "code-block",
+    label: "Code Block",
+    render: () => <CodeBlockDemo />,
+  },
+  {
+    key: "syntax",
+    label: "Syntax Highlighter",
+    render: () => <SyntaxHighlighterDemo />,
+  },
+  {
+    key: "resizable",
+    label: "Resizable",
+    render: () => <ResizableDemo />,
+  },
+  {
+    key: "shape",
+    label: "Shape",
+    render: () => <ShapeDemo />,
   },
 ] as const;
 

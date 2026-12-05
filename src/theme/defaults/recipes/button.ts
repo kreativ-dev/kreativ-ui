@@ -1,4 +1,5 @@
 import { defineRecipe } from "@splenddev/kreativ-core";
+import { createColorVariants } from "./colorVariant";
 
 export const buttonBase =
   "inline-flex items-center justify-center " +
@@ -106,39 +107,11 @@ export const buttonColors = {
   },
 } as const;
 
-const buildCompoundVariants = () => {
-  const compounds: Array<{
-    conditions: Record<string, string>;
-    className: string;
-  }> = [];
-
-  for (const [color, variantMap] of Object.entries(buttonColors)) {
-    for (const [variant, className] of Object.entries(variantMap)) {
-      compounds.push({
-        conditions: { color, variant },
-        className,
-      });
-    }
-  }
-
-  return compounds;
-};
+const { colors, compoundVariants } = createColorVariants(buttonColors);
 
 export const buttonRecipe = defineRecipe({
   base: buttonBase,
-
-  variants: {
-    variant: buttonVariants,
-
-    color: Object.fromEntries(
-      Object.keys(buttonColors).map((color) => [color, ""]),
-    ) as Record<string, string>,
-  },
-
-  defaultVariants: {
-    variant: "solid",
-    color: "brand",
-  },
-
-  compoundVariants: buildCompoundVariants(),
+  variants: { variant: buttonVariants, color: colors },
+  defaultVariants: { variant: "solid", color: "brand" },
+  compoundVariants,
 });

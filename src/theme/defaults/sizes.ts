@@ -1,6 +1,15 @@
 import { defineSizes } from "@splenddev/kreativ-core";
 
 export const defaultSizes = defineSizes({
+  "2xs": {
+    height: "1.5rem",
+    width: "1.5rem",
+    paddingX: "0.25rem",
+    fontSize: "{typography.sizeXs}",
+    gap: "0.15rem",
+    iconSize: "0.55rem",
+    radius: "0.5rem",
+  },
   xs: {
     height: "1.75rem",
     width: "1.75rem",

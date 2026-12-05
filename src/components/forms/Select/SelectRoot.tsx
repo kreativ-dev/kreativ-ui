@@ -1,21 +1,14 @@
 "use client";
 
-import * as React from "react";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-
-import { composeRefs, createComponent } from "@splenddev/kreativ-core";
-
-import { SelectContext } from "./Select.context";
-import type { SelectRootProps } from "./Select.types";
+import { useCallback, useId, useMemo, useRef, type ReactNode } from "react";
+import { createComponent } from "@splenddev/kreativ-core";
+import { useControllableState } from "@splenddev/kreativ-core/hooks";
 import { useOptionalFormField } from "../FormField/FormField.context";
+import { SelectContext, type SelectContextValue } from "./Select.context";
+import { collectItems } from "./Select.items";
+import type { SelectRootProps } from "./Select.types";
 import { cn } from "@/utils";
+import { Menu } from "@/components/overlays/Menu";
 
 export const SelectRoot = createComponent<SelectRootProps, HTMLDivElement>({
   displayName: "Select.Root",
@@ -50,6 +43,9 @@ export const SelectRoot = createComponent<SelectRootProps, HTMLDivElement>({
       success,
       tabIndex,
       rounded,
+      open,
+      defaultOpen,
+      onOpenChange,
       children,
     },
     ref,
@@ -57,12 +53,12 @@ export const SelectRoot = createComponent<SelectRootProps, HTMLDivElement>({
     const autoId = useId();
     const field = useOptionalFormField();
     const triggerId = field?.id ?? autoId;
-    const triggerRef = useRef<HTMLDivElement>(null);
-    const contentId = `${triggerId}-listbox`;
-    const labelId = field?.labelId;
 
-    const [internalValue, setInternalValue] = useState(defaultValue);
-    const value = valueProp !== undefined ? valueProp : internalValue;
+    const [value, setValue] = useControllableState<string | undefined>({
+      value: valueProp,
+      defaultValue,
+      onChange: onValueChange,
+    });
 
     const isDisabled = disabled || Boolean(field?.disabled);
     const isInvalid = error || field?.invalid || false;
@@ -71,151 +67,99 @@ export const SelectRoot = createComponent<SelectRootProps, HTMLDivElement>({
     const isRequired = field?.required ?? required;
     const fieldName = name ?? field?.name;
 
-    const [open, setOpen] = useState(false);
-    const [activeValue, setActiveValue] = useState<string | undefined>(value);
-    const [selectedLabel, setSelectedLabel] = useState<React.ReactNode>();
+    // Labels come from the element tree, not from mounted items, so the
+    // trigger can show the value while the panel is closed.
+    const items = collectItems(children);
+    const labelCache = useRef(new Map<string, ReactNode>()); // fallback for items the walk can't see
 
-    const itemsRef = useRef<
-      Map<string, { label: React.ReactNode; disabled?: boolean }>
-    >(new Map());
-    const [items, setItems] = useState<
-      Map<string, { label: React.ReactNode; disabled?: boolean }>
-    >(new Map());
-
-    const registerItem = useCallback(
-      (val: string, meta: { label: React.ReactNode; disabled?: boolean }) => {
-        itemsRef.current.set(val, meta);
-        setItems(new Map(itemsRef.current));
-        return () => {
-          itemsRef.current.delete(val);
-          setItems(new Map(itemsRef.current));
-        };
+    const select = useCallback(
+      (next: string, label: ReactNode) => {
+        labelCache.current.set(next, label);
+        setValue(next);
       },
-      [],
+      [setValue],
     );
+    const handleClear = useCallback(() => setValue(undefined), [setValue]);
 
-    const handleValueChange = useCallback(
-      (val: string) => {
-        const label = itemsRef.current.get(val)?.label ?? val;
-        setSelectedLabel(label);
-        if (valueProp === undefined) {
-          setInternalValue(val);
-        }
-        onValueChange?.(val);
-        setOpen(false);
-      },
-      [valueProp, onValueChange],
-    );
+    const selectedLabel =
+      value === undefined
+        ? undefined
+        : (items.get(value)?.label ?? labelCache.current.get(value));
 
-    const handleClear = useCallback(() => {
-      setActiveValue(undefined);
-      setInternalValue(undefined);
-      onValueChange?.(undefined);
-      setSelectedLabel(undefined);
-    }, [onValueChange]);
+    const selectedIndex = (() => {
+      if (value === undefined) return null;
+      const i = [...items.keys()].indexOf(value);
+      return i === -1 ? null : i;
+    })();
 
-    const optionId = useCallback(
-      (val: string) => `${contentId}-option-${val}`,
-      [contentId],
-    );
-
-    useEffect(() => {
-      if (open) setActiveValue(value);
-    }, [open, value]);
-
-    useEffect(() => {
-      if (value !== undefined) {
-        const label = itemsRef.current.get(value)?.label;
-        if (label !== undefined) setSelectedLabel(label);
-      }
-    }, [value, items]);
-
-    const rootRef = useRef<HTMLDivElement>(null);
-    useEffect(() => {
-      if (!open) return;
-      function handlePointerDown(e: MouseEvent) {
-        if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-          setOpen(false);
-        }
-      }
-      document.addEventListener("mousedown", handlePointerDown);
-      return () => document.removeEventListener("mousedown", handlePointerDown);
-    }, [open]);
-
-    const ctxValue = useMemo(
+    const ctxValue = useMemo<SelectContextValue>(
       () => ({
         value,
-        selectedLabel,
-        onValueChange: handleValueChange,
+        select,
         disabled: isDisabled,
         variant,
         size,
-        open,
-        setOpen,
+        rounded,
         triggerId,
-        contentId,
-        labelId,
+        labelId: field?.labelId,
+        describedBy,
+        tabIndex,
+        required: isRequired,
         isInvalid,
         isSuccess,
-        describedBy,
-        required: isRequired,
-        activeValue,
-        setActiveValue,
-        items,
-        registerItem,
-        optionId,
+        selectedLabel,
         placeholder,
         clearable,
         onClear: handleClear,
-        triggerRef,
-        rounded,
-        tabIndex,
       }),
       [
         value,
-        items,
-        selectedLabel,
-        handleValueChange,
+        select,
         isDisabled,
         variant,
         size,
-        open,
+        rounded,
         triggerId,
-        contentId,
+        field?.labelId,
+        describedBy,
+        tabIndex,
+        isRequired,
         isInvalid,
         isSuccess,
-        describedBy,
-        isRequired,
-        activeValue,
-        registerItem,
-        optionId,
+        selectedLabel,
         placeholder,
         clearable,
         handleClear,
-        triggerRef,
-        rounded,
-        labelId,
-        tabIndex,
       ],
     );
 
     return (
       <SelectContext.Provider value={ctxValue}>
-        <div
-          ref={composeRefs(rootRef, ref)}
-          className={cn("relative inline-block w-full", className)}
+        <Menu.Root
+          open={open}
+          defaultOpen={defaultOpen}
+          onOpenChange={onOpenChange}
+          placement="bottom-start"
+          role="listbox"
+          selectedIndex={selectedIndex}
+          matchReferenceWidth
         >
-          {children}
-          {fieldName && (
-            <input
-              type="hidden"
-              name={fieldName}
-              value={value ?? ""}
-              disabled={isDisabled}
-              required={isRequired}
-            />
-          )}
-        </div>
+          <div
+            ref={ref}
+            className={cn("relative inline-block w-full", className)}
+          >
+            {children}
+            {fieldName && (
+              <input
+                type="hidden"
+                name={fieldName}
+                value={value ?? ""}
+                disabled={isDisabled}
+                required={isRequired}
+              />
+            )}
+          </div>
+        </Menu.Root>
       </SelectContext.Provider>
     );
   },

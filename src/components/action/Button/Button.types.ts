@@ -66,6 +66,10 @@ export interface ButtonProps
   rightIcon?: ReactNode;
   iconOnly?: boolean;
   /**
+   * Text shown when isLoading is `true`
+   */
+  loadingText?: ReactNode;
+  /**
    * Custom rendering escape hatch.
    *
    * Receives the resolved Button props and allows the consumer

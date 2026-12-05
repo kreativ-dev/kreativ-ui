@@ -45,7 +45,7 @@ export const Flex = createComponent<FlexProps, HTMLDivElement>({
     },
     ref,
   ) => {
-    const {theme}=useTheme()
+    const { theme } = useTheme();
     const responsiveStyles = useMergedResponsiveStyles([
       [direction, (v) => ({ flexDirection: v })],
       [wrap, (v) => ({ flexWrap: v })],
@@ -64,11 +64,11 @@ export const Flex = createComponent<FlexProps, HTMLDivElement>({
     const { attribute, style: responsiveCss } =
       useResponsiveStyles(responsiveStyles);
 
-      const recipeClasses = resolveRecipe(theme.recipes.Flex, {
-        inline,
-        fullWidth: Boolean(fullWidth),
-        fullHeight: Boolean(fullHeight),
-      });
+    const recipeClasses = resolveRecipe(theme.recipes.Flex, {
+      inline,
+      fullWidth: Boolean(fullWidth),
+      fullHeight: Boolean(fullHeight),
+    });
 
     return (
       <>

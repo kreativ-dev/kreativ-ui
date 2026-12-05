@@ -54,7 +54,7 @@ export function LoaderSkeleton({
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{ gap: gap ?? "var(--kui-space-sm)" }}
+      style={{ gap: gap ?? "var(--kui-spacing-sm)" }}
       role="status"
       aria-label="Loading"
     >

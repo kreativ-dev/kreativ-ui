@@ -4,7 +4,9 @@ import { ThemeStudio } from "./components/ThemeStudio";
 import { ThemeOverride } from "@splenddev/kreativ-core/types";
 import { extendTheme } from "@/theme/extendTheme";
 import { KreativUIProvider } from "@/provider";
-import { ToastProvider } from "@/components";
+import { Text } from "@/components";
+import { Link } from "@/components/navigation";
+import { defineDefaults } from "@splenddev/kreativ-core";
 
 export function App() {
   const [theme, setTheme] = useState<ThemeOverride>(() =>
@@ -38,6 +40,9 @@ export function App() {
         }}
       />
       <ComponentsPlayground />
+      <Text as={"span"}>
+        Heading <Link href="/">Text</Link>
+      </Text>
     </KreativUIProvider>
   );
 }

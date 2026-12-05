@@ -2,44 +2,28 @@
 
 import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
-import type { InputVariant, InputSize } from "../Input/Input.types";
+import type { InputVariant } from "../Input/Input.types";
+import { SizeProps } from "@splenddev/kreativ-core";
 
 export interface SelectItemMeta {
   label: ReactNode;
   disabled?: boolean;
 }
 
-export interface SelectContextValue {
+export interface SelectContextValue extends SizeProps {
   value?: string;
-  onValueChange: (value: string) => void;
+  select: (value: string, label: ReactNode) => void;
   disabled: boolean;
   variant: InputVariant;
-  size: InputSize;
   rounded?: boolean;
-
-  open: boolean;
-  setOpen: (open: boolean) => void;
-
   triggerId: string;
-  triggerRef: React.RefObject<HTMLDivElement | null>;
-  contentId: string;
+  labelId?: string;
   describedBy?: string;
-  selectedLabel?: React.ReactNode;
-  labelId: string | undefined;
   tabIndex?: number;
-
   required?: boolean;
   isInvalid: boolean;
   isSuccess: boolean;
-
-  activeValue: string | undefined;
-  setActiveValue: (value: string | undefined) => void;
-
-  items: Map<string, SelectItemMeta>;
-  registerItem: (value: string, meta: SelectItemMeta) => () => void;
-
-  optionId: (value: string) => string;
-
+  selectedLabel?: ReactNode;
   placeholder?: string;
   clearable: boolean;
   onClear: () => void;

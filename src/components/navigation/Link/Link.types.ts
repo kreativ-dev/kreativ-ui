@@ -1,18 +1,20 @@
 import type { AnchorHTMLAttributes, ElementType } from "react";
 import type {
   BaseProps,
-  BaseColor,
   VariantProps,
-  BaseVariant,
   DisabledProps,
   ColorProps,
 } from "@splenddev/kreativ-core/types";
+import { linkVariants, linkColors } from "@/theme/defaults/recipes/link";
+
+export type LinkVariant = keyof typeof linkVariants;
+export type LinkColor = keyof typeof linkColors;
 
 export interface LinkProps
   extends
     BaseProps,
-    VariantProps<BaseVariant>,
-    ColorProps<BaseColor>,
+    VariantProps<LinkVariant>,
+    ColorProps<LinkColor>,
     DisabledProps,
     Omit<
       AnchorHTMLAttributes<HTMLAnchorElement>,
@@ -24,4 +26,5 @@ export interface LinkProps
   underline?: "always" | "hover" | "none";
   /** Adds target=_blank, rel=noopener, and an external-link icon affordance. */
   external?: boolean;
+  externalLabel?: string;
 }

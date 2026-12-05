@@ -12,8 +12,10 @@ import { isDev } from "@/utils/env";
 
 import {
   ColorMode,
+  DefaultsProvider,
   ThemeContext,
   ThemeOverride,
+  type UIProviderDefaults,
 } from "@splenddev/kreativ-core";
 
 import { resolveTokens, tokensToCssVars } from "@splenddev/kreativ-core/utils";
@@ -28,17 +30,73 @@ import {
   ToastViewport,
 } from "@/components";
 
+/** Props for {@link KreativUIProvider}. */
 export interface UIProviderProps {
+  /** Your app. Everything inside gets the theme, color mode, overlays and provider defaults. */
   children: ReactNode;
+  /**
+   * Overrides merged over the default theme. Pass a stable reference (define it at
+   * module scope): the resolved theme is memoized on this object.
+   */
   theme?: ThemeOverride;
+  /**
+   * Default props applied to every matching Kreativ component inside this provider.
+   * Props passed at the call site always win. Nested providers merge over their
+   * parent's defaults (inner wins).
+   *
+   * Define the object once at module scope with `defineDefaults`. An inline object
+   * literal changes identity every render and re-renders every component that reads
+   * provider defaults.
+   *
+   * @example
+   * ```tsx
+   * const defaults = defineDefaults({
+   *   Button: { variant: "outline", size: "sm" },
+   *   Dialog: { Content: { size: "lg" } },
+   * });
+   *
+   * <KreativUIProvider defaults={defaults}>
+   *   <App />
+   * </KreativUIProvider>
+   * ```
+   */
+  defaults?: UIProviderDefaults;
+  /**
+   * Initial color mode. `"system"` follows the operating system's light/dark
+   * preference and updates live when it changes.
+   * @defaultValue "system"
+   */
   defaultMode?: ColorMode;
+  /**
+   * Remember the chosen color mode between visits, restoring it on load.
+   * @defaultValue false
+   */
   persistMode?: boolean;
+  /**
+   * Storage key used when `persistMode` is on.
+   * @defaultValue "kreativ-ui-color-mode"
+   */
   storageKey?: string;
+  /**
+   * Element or component rendered as the provider's wrapper. It also becomes the
+   * root that overlays (dialogs, toasts) render into, so it must accept a `ref`,
+   * `className` and `style`.
+   * @defaultValue "div"
+   */
   as?: ElementType;
+  /**
+   * Fallback size token for sized components that aren't given a size. Must be a
+   * key of `theme.sizes`; in development, an unknown key logs an error.
+   * @defaultValue "md"
+   */
   fallbackSize?: string;
+  /** Background applied to the wrapper element. Overridden by `style`. */
   background?: string;
+  /** Text color applied to the wrapper element. Overridden by `style`. */
   textColor?: string;
+  /** Extra class names for the wrapper element. */
   className?: string;
+  /** Inline styles for the wrapper element. Applied after the theme's CSS variables. */
   style?: React.CSSProperties;
 }
 
@@ -59,9 +117,25 @@ function useSystemPrefersDark() {
   return prefersDark;
 }
 
+/**
+ * Root provider for Kreativ UI. Applies the theme as CSS variables, manages light /
+ * dark / system color mode, hosts dialogs, toasts and confirms, and supplies default
+ * props to every Kreativ component inside it.
+ *
+ * Render it once near the root of your app. You can nest providers to scope a theme
+ * or defaults to one region; inner `defaults` merge over the outer ones.
+ *
+ * @example
+ * ```tsx
+ * <KreativUIProvider theme={myTheme} defaults={defaults} persistMode>
+ *   <App />
+ * </KreativUIProvider>
+ * ```
+ */
 export function KreativUIProvider({
   children,
   theme: themeOverride,
+  defaults,
   defaultMode = "system",
   persistMode = false,
   storageKey = "kreativ-ui-color-mode",
@@ -97,7 +171,7 @@ export function KreativUIProvider({
   useEffect(() => {
     if (isDev() && !theme.sizes[fallbackSize]) {
       console.error(
-        `[kreativ-ui] fallbackSize="${fallbackSize}" is not a registered size in theme.sizes.`,
+        `[kreativ-ui/KreativUIProvider] fallbackSize="${fallbackSize}" is not a registered size in theme.sizes.`,
       );
     }
   }, [theme.sizes, fallbackSize]);
@@ -118,32 +192,34 @@ export function KreativUIProvider({
 
   return (
     <ThemeContext.Provider value={contextValue}>
-      <OverlayRootContext.Provider value={overlayRoot}>
-        <DialogProvider>
-          <ToastProvider>
-            <Tag
-              ref={setOverlayRoot}
-              data-kreativ-theme={resolvedMode}
-              className={[
-                resolvedMode === "dark" ? "dark" : undefined,
-                className,
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              style={{
-                ...cssVars,
-                ...(background && { background }),
-                ...(textColor && { color: textColor }),
-                ...style,
-              }}
-            >
-              {children}
-              <ConfirmHost />
-              <ToastViewport placement="bottom-end" container={overlayRoot} />
-            </Tag>
-          </ToastProvider>
-        </DialogProvider>
-      </OverlayRootContext.Provider>
+      <DefaultsProvider defaults={defaults}>
+        <OverlayRootContext.Provider value={overlayRoot}>
+          <DialogProvider>
+            <ToastProvider>
+              <Tag
+                ref={setOverlayRoot}
+                data-kreativ-ui-theme={resolvedMode}
+                className={[
+                  resolvedMode === "dark" ? "dark" : undefined,
+                  className,
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                style={{
+                  ...cssVars,
+                  ...(background && { background }),
+                  ...(textColor && { color: textColor }),
+                  ...style,
+                }}
+              >
+                {children}
+                <ConfirmHost />
+                <ToastViewport placement="bottom-end" container={overlayRoot} />
+              </Tag>
+            </ToastProvider>
+          </DialogProvider>
+        </OverlayRootContext.Provider>
+      </DefaultsProvider>
     </ThemeContext.Provider>
   );
 }

@@ -3,7 +3,12 @@ import { User, Mail, Search, Lock, Eye, Loader2 } from "lucide-react";
 
 import { Input, FormField } from "@/components";
 
-import type { InputKind, InputProps, InputSize, InputVariant } from "@/components";
+import type {
+  InputKind,
+  InputProps,
+  InputSize,
+  InputVariant,
+} from "@/components";
 
 import { Playground } from "./shared/Playground";
 import { SegmentedControl } from "./shared/SegmentedControl";

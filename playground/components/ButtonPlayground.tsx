@@ -12,6 +12,7 @@ import {
 import { getAttrs } from "./shared/getAttributes";
 import { buttonColors, buttonVariants } from "@/theme/defaults/recipes/button";
 import { useSizes } from "@/hooks";
+import { FormField, Input } from "@/components";
 
 type Size = string;
 
@@ -30,6 +31,7 @@ export function ButtonPlayground() {
   const [lgSize, setLgSize] = useState<Size>("lg");
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingText, setIsLoadingText] = useState("Loading...");
   const [disabled, setDisabled] = useState(false);
   const [fullWidth, setFullWidth] = useState(false);
   const [leftIcon, setLeftIcon] = useState(false);
@@ -63,6 +65,16 @@ export function ButtonPlayground() {
         value={color}
         options={COLORS}
         onChange={setColor}
+      />
+
+      <FormField
+        as={Input}
+        controlProps={{
+          size: "sm",
+          clearable: true,
+          value: isLoadingText,
+          onValueChange: (value) => setIsLoadingText(value as string),
+        }}
       />
 
       <div className="mb-5">
@@ -157,6 +169,7 @@ export function ButtonPlayground() {
     leftIcon: leftIcon ? <SearchIcon className="h-4 w-4" /> : undefined,
     rightIcon: rightIcon ? <MailIcon className="h-4 w-4" /> : undefined,
     iconOnly,
+    loadingText: isLoadingText,
   };
 
   const preview = (

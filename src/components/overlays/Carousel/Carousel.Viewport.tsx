@@ -4,8 +4,13 @@ import * as React from "react";
 import { useCarouselContext } from "./Carousel.context";
 import { useCarouselSnap } from "./carouselSnap";
 import { ScrollArea, type ScrollAreaHandle } from "@/components/layout";
-import { createComponent, useTheme } from "@splenddev/kreativ-core";
+import {
+  createComponent,
+  useTheme,
+} from "@splenddev/kreativ-core";
 import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
+import { useMergedResponsiveStyles, useResponsiveStyles } from "@/hooks";
+import { ResponsiveStyle } from "@/components/internal/ResponsiveStyle";
 
 const SlideIndexContext = React.createContext<number | null>(null);
 
@@ -195,74 +200,86 @@ export const CarouselViewport = createComponent<
       }, 100);
     }, [ctx, getScroller]);
 
-    const SLIDE_W =
-      "(100% - var(--kui-carousel-gaps) * var(--kui-carousel-gap)) / var(--kui-carousel-per-view)";
+    const GAP = "var(--kui-carousel-gap)";
+    const SLIDE_W = `(100% - var(--kui-carousel-gaps) * ${GAP}) / var(--kui-carousel-per-view)`;
+
+    const responsiveStyles = useMergedResponsiveStyles([
+      [
+        ctx.gap,
+        (v: string | number) =>
+          ({ "--kui-carousel-gap": toCss(v) }) as React.CSSProperties,
+      ],
+    ]);
+
+    const { attribute, style: responsiveCss } =
+      useResponsiveStyles(responsiveStyles);
+
     const { lead, trail, span, gapCount, padded } = ctx.window;
-    const g = toCss(ctx.gap);
 
     const snapPad: React.CSSProperties | null =
       padded && lead > 0
         ? {
-            scrollPaddingLeft: `calc(${lead} * (100% - ${gapCount} * ${g}) / ${span} + ${g})`,
+            scrollPaddingLeft: `calc(${lead} * (100% - ${gapCount} * ${GAP}) / ${span} + ${GAP})`,
           }
         : null;
 
     return (
-      <ScrollArea
-        ref={handleRef}
-        direction="horizontal"
-        overscrollBehavior="auto"
-        showScrollbar="never"
-        onScroll={onScroll}
-        id={ctx.viewportId}
-        aria-live={ctx.autoplayRunning ? "off" : "polite"}
-        className={className}
-        style={{
-          ...viewportStyle,
-          ...snapPad,
-          overscrollBehaviorX: "contain",
-          overscrollBehaviorY: "auto",
-          ...style,
-        }}
-        {...rest}
-      >
-        <div
-          data-part="track"
-          className={resolveRecipe(theme.recipes.CarouselTrack, {})}
-          style={
-            {
-              gap: g,
-              "--kui-carousel-gap": g,
-              "--kui-carousel-per-view": span,
-              "--kui-carousel-gaps": gapCount,
-              "--kui-carousel-lead": lead,
-              "--kui-carousel-trail": trail,
-            } as React.CSSProperties
-          }
+      <>
+        <ResponsiveStyle css={responsiveCss} />
+        <ScrollArea
+          ref={handleRef}
+          direction="horizontal"
+          overscrollBehavior={{ x: "contain", y: "auto" }}
+          showScrollbar="never"
+          onScroll={onScroll}
+          data-kui-responsive={attribute}
+          id={ctx.viewportId}
+          aria-live={ctx.autoplayRunning ? "off" : "polite"}
+          className={className}
+          style={{
+            ...viewportStyle,
+            ...snapPad,
+            ...style,
+          }}
+          {...rest}
         >
-          {lead > 0 && (
-            <div
-              aria-hidden="true"
-              data-part="spacer"
-              className="shrink-0 grow-0"
-              style={{
-                flexBasis: `calc(var(--kui-carousel-lead) * (${SLIDE_W}))`,
-              }}
-            />
-          )}
-          {slides}
-          {trail > 0 && (
-            <div
-              aria-hidden="true"
-              data-part="spacer"
-              className="shrink-0 grow-0"
-              style={{
-                flexBasis: `calc(var(--kui-carousel-trail) * (${SLIDE_W}))`,
-              }}
-            />
-          )}
-        </div>
-      </ScrollArea>
+          <div
+            data-part="track"
+            className={resolveRecipe(theme.recipes.CarouselTrack, {})}
+            style={
+              {
+                gap: GAP,
+                "--kui-carousel-per-view": span,
+                "--kui-carousel-gaps": gapCount,
+                "--kui-carousel-lead": lead,
+                "--kui-carousel-trail": trail,
+              } as React.CSSProperties
+            }
+          >
+            {lead > 0 && (
+              <div
+                aria-hidden="true"
+                data-part="spacer"
+                className="shrink-0 grow-0"
+                style={{
+                  flexBasis: `calc(var(--kui-carousel-lead) * (${SLIDE_W}))`,
+                }}
+              />
+            )}
+            {slides}
+            {trail > 0 && (
+              <div
+                aria-hidden="true"
+                data-part="spacer"
+                className="shrink-0 grow-0"
+                style={{
+                  flexBasis: `calc(var(--kui-carousel-trail) * (${SLIDE_W}))`,
+                }}
+              />
+            )}
+          </div>
+        </ScrollArea>
+      </>
     );
   },
 });
