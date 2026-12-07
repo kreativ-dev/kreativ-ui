@@ -4,6 +4,7 @@ import {
   arrow as arrowMiddleware,
   autoUpdate,
   flip,
+  size,
   offset,
   safePolygon,
   shift,
@@ -85,16 +86,24 @@ function TooltipRoot({
   const id = React.useId();
   const provider = React.useContext(TooltipProviderContext);
 
+
   const { refs, floatingStyles, context, placement, middlewareData } =
     useFloating({
       open,
       onOpenChange: setOpen,
       placement: placementProp,
+      strategy: "fixed",
       middleware: [
         offset(offsetProp),
-        flip(),
+        flip({ padding: 8, fallbackAxisSideDirection: "start" }),
         shift({ padding: 8 }),
-        arrowMiddleware({ element: arrowRef }),
+        size({
+          padding: 8,
+          apply({ availableWidth, elements }) {
+            elements.floating.style.maxWidth = `${Math.max(120, availableWidth)}px`;
+          },
+        }),
+        arrowMiddleware({ element: arrowRef, padding: 6 }), // keep last
       ],
       whileElementsMounted: autoUpdate,
     });

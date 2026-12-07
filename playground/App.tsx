@@ -6,7 +6,6 @@ import { extendTheme } from "@/theme/extendTheme";
 import { KreativUIProvider } from "@/provider";
 import { Text } from "@/components";
 import { Link } from "@/components/navigation";
-import { defineDefaults } from "@splenddev/kreativ-core";
 
 export function App() {
   const [theme, setTheme] = useState<ThemeOverride>(() =>
