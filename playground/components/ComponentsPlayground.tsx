@@ -26,6 +26,7 @@ import { TooltipDemo } from "./TooltipDemo";
 import { MenuDemo } from "./MenuDemo";
 import { ConfirmDemo } from "./ConfirmDemo";
 import { ActionGuardDemo } from "./ActionGuardDemo";
+import { LightBoxDemo } from "./LightboxDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -76,6 +77,11 @@ const SECTIONS = [
     key: "repeater",
     label: "Repeater",
     render: () => <RepeaterPlayground />,
+  },
+  {
+    key: "lightbox",
+    label: "Light Box",
+    render: () => <LightBoxDemo />,
   },
 ] as const;
 
