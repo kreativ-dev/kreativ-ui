@@ -33,6 +33,7 @@ import { CodeBlockDemo } from "./CodeBlockDemo";
 import { SyntaxHighlighterDemo } from "./SyntaxHighlighterDemo";
 import { ResizableDemo } from "./ResizableDemo";
 import { ShapeDemo } from "./ShapeDemo";
+import { LightBoxDemo } from "./LightboxDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -118,6 +119,11 @@ const SECTIONS = [
     key: "shape",
     label: "Shape",
     render: () => <ShapeDemo />,
+  },
+  {
+    key: "lightbox",
+    label: "Light Box",
+    render: () => <LightBoxDemo />,
   },
 ] as const;
 

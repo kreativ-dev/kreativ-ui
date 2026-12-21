@@ -49,6 +49,7 @@ import { headingRecipe } from "@/components/typography/Heading/Heading.recipe";
 import { tableRecipes } from "@/components/layout/Table/Table.recipe";
 import { codeBlockRecipes } from "@/components/code/CodeBlock/CodeBlock.recipe";
 import { resizableRecipes } from "@/components/layout/Resizable/Resizable.recipe";
+import { dialogRecipes } from "@/components";
 
 export const defaultRecipes = {
   Box: boxRecipe,
@@ -90,6 +91,7 @@ export const defaultRecipes = {
   ...tableRecipes,
   ...codeBlockRecipes,
   ...resizableRecipes,
+  ...dialogRecipes,
 } satisfies RecipeCollection;
 
 export const defaultTheme = defineTheme({

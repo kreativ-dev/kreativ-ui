@@ -1,4 +1,9 @@
-import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 import { DialogStack } from "./DialogStack";
 
 const DialogStackContext = createContext<DialogStack | null>(null);
@@ -8,7 +13,11 @@ const fallbackStack = new DialogStack();
 
 export function DialogProvider({ children }: { children: React.ReactNode }) {
   const stack = useMemo(() => new DialogStack(), []);
-  return <DialogStackContext.Provider value={stack}>{children}</DialogStackContext.Provider>;
+  return (
+    <DialogStackContext.Provider value={stack}>
+      {children}
+    </DialogStackContext.Provider>
+  );
 }
 
 /** Nearest provider is the only stack-selection axis (no stackId prop). */
