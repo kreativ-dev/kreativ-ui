@@ -7,12 +7,16 @@ import type {
   MouseEvent,
   ReactNode,
 } from "react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { createComponent } from "@splenddev/kreativ-core/utils";
 
 import { useLightBox } from "./LightBox.context";
-import { useTheme } from "@/hooks";
-import { X } from "lucide-react";
-import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
+import { useLightBoxRecipe } from "./LightBox.recipe";
+import { ElementPlacement } from "@/types/common";
+import {
+  LightBoxControlsContext,
+  useLightBoxControlsPlacement,
+} from "./LightBoxControls.context";
 
 /** What {@link useLightBoxControls} returns. */
 export interface LightBoxControlsApi {
@@ -20,20 +24,21 @@ export interface LightBoxControlsApi {
   previous: () => void;
   /** Show the next item. No-op on the last item. */
   next: () => void;
-  /** Show the item at `index` (clamped to the valid range). */
+  /** Show the item at `index`, clamped to the valid range. */
   goTo: (index: number) => void;
   /** Close the LightBox. */
   close: () => void;
-  /** `false` on the first item. */
+  /** Whether a previous item exists. */
   canPrevious: boolean;
-  /** `false` on the last item. */
+  /** Whether a next item exists. */
   canNext: boolean;
 }
 
 /**
- * The only way to change which item is showing, and to close the LightBox. `Previous`, `Next`,
- * `Close`, `ThumbnailStrip` and the keyboard shortcuts all go through it; use it for your own
- * navigation UI too.
+ * Navigation and dismissal API for the active LightBox.
+ *
+ * All built-in navigation controls and keyboard shortcuts should use
+ * the same underlying navigation operations.
  *
  * @example
  * ```tsx
@@ -44,25 +49,60 @@ export function useLightBoxControls(): LightBoxControlsApi {
   const { items, activeIndex, setActiveIndex, setOpen } = useLightBox(
     "useLightBoxControls",
   );
-  const last = items.length - 1;
+
+  const lastIndex = items.length - 1;
+
   return useMemo(
     () => ({
-      previous: () => activeIndex > 0 && setActiveIndex(activeIndex - 1),
-      next: () => activeIndex < last && setActiveIndex(activeIndex + 1),
-      goTo: (index: number) => setActiveIndex(index),
+      previous: () => {
+        if (activeIndex > 0) {
+          setActiveIndex(activeIndex - 1);
+        }
+      },
+
+      next: () => {
+        if (activeIndex < lastIndex) {
+          setActiveIndex(activeIndex + 1);
+        }
+      },
+
+      goTo: (index: number) => {
+        if (lastIndex < 0 || !Number.isFinite(index)) return;
+
+        setActiveIndex(Math.max(0, Math.min(Math.trunc(index), lastIndex)));
+      },
+
       close: () => setOpen(false),
+
       canPrevious: activeIndex > 0,
-      canNext: activeIndex < last,
+      canNext: activeIndex < lastIndex,
     }),
-    [activeIndex, last, setActiveIndex, setOpen],
+    [activeIndex, lastIndex, setActiveIndex, setOpen],
   );
 }
 
-export type LightBoxControlsProps = HTMLAttributes<HTMLDivElement>;
+/** Invoke a consumer click handler before the component's default action. */
+function handleAction(
+  event: MouseEvent<HTMLButtonElement>,
+  onClick: ButtonHTMLAttributes<HTMLButtonElement>["onClick"],
+  action: () => void,
+) {
+  onClick?.(event);
+
+  if (!event.defaultPrevented) {
+    action();
+  }
+}
+
+export interface LightBoxControlsProps extends HTMLAttributes<HTMLDivElement> {
+  /** Controls whether the group participates in normal layout or overlays its container. */
+  placement?: ElementPlacement;
+}
 
 /**
- * Groups the navigation buttons (`LightBox.Previous`, `LightBox.Next`, `LightBox.Close`).
- * Renders a plain `<div role="group">`; lay it out with `className` or the theme.
+ * Groups LightBox navigation and dismissal controls.
+ *
+ * Renders a `<div role="group">`.
  */
 export const LightBoxControls = createComponent<
   LightBoxControlsProps,
@@ -70,34 +110,42 @@ export const LightBoxControls = createComponent<
 >({
   displayName: "LightBox.Controls",
   __kui: { role: "layout", groupSlot: "LightBox" },
-  render: (props, ref) => {
+
+  render: ({ className, placement = "overlay", ...rest }, ref) => {
     useLightBox("LightBox.Controls");
+
     return (
-      <div
-        role="group"
-        aria-label="Image controls"
-        {...props}
-        ref={ref}
-        data-part="controls"
-      />
+      <LightBoxControlsContext.Provider value={placement}>
+        <div
+          {...rest}
+          ref={ref}
+          role="group"
+          aria-label="Image viewer controls"
+          className={useLightBoxRecipe("LightBoxControls", className, {
+            placement,
+          })}
+          data-part="controls"
+          data-placement={placement}
+        />
+      </LightBoxControlsContext.Provider>
     );
   },
 });
 
 interface NavButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
+  placement?: ElementPlacement;
 }
 
-/** Props for `LightBox.Previous`. */
 export type LightBoxPreviousProps = NavButtonProps;
-/** Props for `LightBox.Next`. */
 export type LightBoxNextProps = NavButtonProps;
-/** Props for `LightBox.Close`. */
 export type LightBoxCloseProps = NavButtonProps;
 
 /**
- * Shows the previous item. Disabled on the first item. Call `event.preventDefault()` in your own
- * `onClick` to block the move. Renders a text arrow by default; pass `children` to replace it.
+ * Shows the previous item.
+ *
+ * Disabled when already at the first item.
+ * Call `event.preventDefault()` to prevent navigation.
  */
 export const LightBoxPrevious = createComponent<
   LightBoxPreviousProps,
@@ -105,20 +153,36 @@ export const LightBoxPrevious = createComponent<
 >({
   displayName: "LightBox.Previous",
   __kui: { role: "action", groupSlot: "LightBox" },
-  render: ({ children = "‹", onClick, disabled, ...rest }, ref) => {
+
+  render: (
+    {
+      children = <ChevronLeft size={20} />,
+      onClick,
+      disabled,
+      className,
+      placement: placementProp,
+      ...rest
+    },
+    ref,
+  ) => {
     const { previous, canPrevious } = useLightBoxControls();
+    const inheritedPlacement = useLightBoxControlsPlacement();
+
+
+    const placement = placementProp ?? inheritedPlacement ?? "overlay";
+
     return (
       <button
-        type="button"
-        aria-label="Previous image"
         {...rest}
         ref={ref}
+        type="button"
+        aria-label="Previous image"
         disabled={disabled || !canPrevious}
+        className={useLightBoxRecipe("LightBoxPrevious", className, {
+          placement,
+        })}
         data-part="previous"
-        onClick={(e: MouseEvent<HTMLButtonElement>) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) previous();
-        }}
+        onClick={(event) => handleAction(event, onClick, previous)}
       >
         {children}
       </button>
@@ -127,8 +191,10 @@ export const LightBoxPrevious = createComponent<
 });
 
 /**
- * Shows the next item. Disabled on the last item. Call `event.preventDefault()` in your own
- * `onClick` to block the move. Renders a text arrow by default; pass `children` to replace it.
+ * Shows the next item.
+ *
+ * Disabled when already at the last item.
+ * Call `event.preventDefault()` to prevent navigation.
  */
 export const LightBoxNext = createComponent<
   LightBoxNextProps,
@@ -136,20 +202,33 @@ export const LightBoxNext = createComponent<
 >({
   displayName: "LightBox.Next",
   __kui: { role: "action", groupSlot: "LightBox" },
-  render: ({ children = "›", onClick, disabled, ...rest }, ref) => {
+
+  render: (
+    {
+      children = <ChevronRight size={20} />,
+      onClick,
+      disabled,
+      className,
+      placement: placementProp,
+      ...rest
+    },
+    ref,
+  ) => {
     const { next, canNext } = useLightBoxControls();
+    const inheritedPlacement = useLightBoxControlsPlacement();
+
+    const placement = placementProp ?? inheritedPlacement ?? "overlay";
+
     return (
       <button
-        type="button"
-        aria-label="Next image"
         {...rest}
         ref={ref}
+        type="button"
+        aria-label="Next image"
         disabled={disabled || !canNext}
+        className={useLightBoxRecipe("LightBoxNext", className, { placement })}
         data-part="next"
-        onClick={(e: MouseEvent<HTMLButtonElement>) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) next();
-        }}
+        onClick={(event) => handleAction(event, onClick, next)}
       >
         {children}
       </button>
@@ -158,8 +237,9 @@ export const LightBoxNext = createComponent<
 });
 
 /**
- * Closes the LightBox. Call `event.preventDefault()` in your own `onClick` to keep it open.
- * Renders a lucide "×" icon by default; pass `children` to replace it.
+ * Closes the LightBox.
+ *
+ * Call `event.preventDefault()` to prevent dismissal.
  */
 export const LightBoxClose = createComponent<
   LightBoxCloseProps,
@@ -167,22 +247,31 @@ export const LightBoxClose = createComponent<
 >({
   displayName: "LightBox.Close",
   __kui: { role: "action", groupSlot: "LightBox" },
-  render: ({ children = <X />, onClick, className, ...rest }, ref) => {
+
+  render: (
+    {
+      children = <X size={20} />,
+      onClick,
+      className,
+      placement: placementProp,
+      ...rest
+    },
+    ref,
+  ) => {
     const { close } = useLightBoxControls();
-    const { theme } = useTheme();
+    const inheritedPlacement = useLightBoxControlsPlacement();
+
+    const placement = placementProp ?? inheritedPlacement ?? "overlay";
 
     return (
       <button
-        type="button"
-        aria-label="Close"
         {...rest}
         ref={ref}
-        className={resolveRecipe(theme.recipes.LightBoxClose, {}, className)}
+        type="button"
+        aria-label="Close"
+        className={useLightBoxRecipe("LightBoxClose", className, { placement })}
         data-part="close"
-        onClick={(e: MouseEvent<HTMLButtonElement>) => {
-          onClick?.(e);
-          if (!e.defaultPrevented) close();
-        }}
+        onClick={(event) => handleAction(event, onClick, close)}
       >
         {children}
       </button>

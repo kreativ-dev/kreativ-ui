@@ -1,7 +1,12 @@
 "use client";
 
 import type { HTMLAttributes, RefObject } from "react";
-import { FloatingFocusManager, useDismiss, useFloating, useInteractions } from "@floating-ui/react";
+import {
+  FloatingFocusManager,
+  useDismiss,
+  useFloating,
+  useInteractions,
+} from "@floating-ui/react";
 import { composeRefs, useTheme } from "@splenddev/kreativ-core";
 import { createComponent } from "@splenddev/kreativ-core/utils";
 
@@ -10,7 +15,7 @@ import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
 
 import { useOverlayContainer } from "../overlay/overlay.context";
 import { useDialogContext } from "./Dialog.context";
-import type { DialogSize } from "./Dialog.recipe";
+import { DialogSize } from "./Dialog.types";
 
 export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
   /**
@@ -48,18 +53,22 @@ export interface DialogContentProps extends HTMLAttributes<HTMLDivElement> {
  * theme (`DialogContent` recipe); it exposes `data-state`, `data-variant`, `data-placement` (the
  * placement in effect, including the variant's default), and `data-suspended`.
  */
-export const DialogContent = createComponent<DialogContentProps, HTMLDivElement>({
+export const DialogContent = createComponent<
+  DialogContentProps,
+  HTMLDivElement
+>({
   displayName: "Dialog.Content",
   __kui: { role: "overlay", groupSlot: "Dialog" },
-  render: ({ initialFocus = 0, size = "md", className, style, ...rest }, ref) => {
+  render: (
+    { initialFocus = 0, size = "md", className, style, ...rest },
+    ref,
+  ) => {
     const ctx = useDialogContext("Dialog.Content");
     const { theme } = useTheme();
-    // Where the panel sits: an explicit `placement` wins at every screen size; otherwise the
-    // variant's own default (a drawer docks right, a modal is a bottom sheet that centers from `sm`).
-    const placement = ctx.placement ?? (ctx.variant === "drawer" ? "right" : "responsive");
-    // A modal focus manager hides everything outside the dialog from assistive tech. Popovers,
-    // menus, tooltips and toasts live in their own overlay layers, so exempt those layers or a
-    // menu opened from inside the dialog (or a toast shown over it) would go unannounced.
+
+    const placement =
+      ctx.placement ?? (ctx.variant === "drawer" ? "right" : "responsive");
+
     const popoverLayer = useOverlayContainer("popover");
     const toastLayer = useOverlayContainer("toast");
 
@@ -70,13 +79,10 @@ export const DialogContent = createComponent<DialogContentProps, HTMLDivElement>
 
     const dismiss = useDismiss(context, {
       enabled: ctx.isTopmost,
-      escapeKey: false, // owned by Dialog.Root, gated on isTopmost
+      escapeKey: false,
       outsidePress: (event) => {
         const target = event.target;
         if (!(target instanceof Node)) return true;
-        // Not dismissals: the trigger (it toggles on its own), and anything in the popover or toast
-        // layers (menus, tours, toasts). Those sit above the dialog and handle their own presses;
-        // they are only "inside" this dialog when they happen to be React descendants of it.
         const ignored = [ctx.triggerRef.current, popoverLayer, toastLayer];
         return !ignored.some((el) => el?.contains(target));
       },
@@ -91,13 +97,24 @@ export const DialogContent = createComponent<DialogContentProps, HTMLDivElement>
         disabled={!ctx.isTopmost}
         initialFocus={initialFocus}
         returnFocus
-        getInsideElements={() => [popoverLayer, toastLayer].filter((el): el is HTMLElement => el !== null)}
+        getInsideElements={() =>
+          [popoverLayer, toastLayer].filter(
+            (el): el is HTMLElement => el !== null,
+          )
+        }
       >
         <div
           tabIndex={-1}
           {...getFloatingProps(rest)}
-          className={cn(resolveRecipe(theme.recipes.DialogContent, { placement, size }), className)}
-          ref={composeRefs<HTMLDivElement>(ref, ctx.contentRef as never, refs.setFloating)}
+          className={cn(
+            resolveRecipe(theme.recipes.DialogContent, { placement, size }),
+            className,
+          )}
+          ref={composeRefs<HTMLDivElement>(
+            ref,
+            ctx.contentRef as never,
+            refs.setFloating,
+          )}
           id={ctx.contentId}
           role="dialog"
           aria-modal={ctx.isTopmost ? true : undefined}

@@ -5,11 +5,12 @@ import { renderSlot } from "@/components/internal/Slot";
 import { ChevronLeft, ChevronRight, Play, Pause } from "lucide-react";
 import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
 import { Button, type ButtonProps } from "@/components/action";
+import { ElementPlacement } from "@/types";
 
 export interface CarouselNavButtonProps extends Omit<ButtonProps, "children"> {
   asChild?: boolean;
   children?: React.ReactNode;
-  placement?: "overlay" | "inline";
+  placement?: ElementPlacement;
   recipeProps?: Record<string, string>;
 }
 

@@ -1,11 +1,12 @@
 "use client";
 
-import type { HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
 import { createComponent } from "@splenddev/kreativ-core/utils";
 
 import { OverlayPortal } from "../overlay";
 import { useGuidedTour } from "./GuidedTour.context";
 import { buildHolePath, useTargetBox } from "./GuidedTour.utils";
+import { useGuidedTourRecipe } from "./GuidedTour.recipe";
 
 export interface GuidedTourSpotlightProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -49,6 +50,7 @@ export const GuidedTourSpotlight = createComponent<
       padding = 8,
       radius = 8,
       style,
+      className,
       ...rest
     },
     ref,
@@ -82,20 +84,21 @@ export const GuidedTourSpotlight = createComponent<
               ? undefined
               : `${hole.x},${hole.y},${hole.width},${hole.height}`
           }
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: `color-mix(in srgb, var(--kui-tour-color) calc(var(--kui-tour-opacity) * 100%), transparent)`,
-            backdropFilter: blur > 0 ? "blur(var(--kui-tour-blur))" : undefined,
-            clipPath: lifted
-              ? undefined
-              : `path(evenodd, "${buildHolePath(box, padding, radius)}")`,
-            ["--kui-tour-color" as string]: color,
-            ["--kui-tour-opacity" as string]: opacity,
-            ["--kui-tour-blur" as string]: `${blur}px`,
-            ...style,
-          }}
+          className={useGuidedTourRecipe("GuidedTourSpotlight", className)}
+          style={
+            {
+              backdropFilter: blur > 0 ? `blur(${blur}px)` : undefined,
+              clipPath: lifted
+                ? undefined
+                : `path(evenodd, "${buildHolePath(box, padding, radius)}")`,
+              "--kui-tour-color": color,
+              "--kui-tour-opacity": opacity,
+              "--kui-tour-blur": `${blur}px`,
+              ...style,
+            } as CSSProperties
+          }
         />
+
         {!lifted && (
           <div
             aria-hidden="true"

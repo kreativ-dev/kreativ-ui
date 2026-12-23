@@ -11,6 +11,8 @@ export const defaultSemanticTokens = {
 
     background: defineSemanticToken("{colors.gray.50}", "{colors.gray.950}"),
 
+    overlay: defineSemanticToken("{colors.black}", "{colors.black}"),
+
     surface: defineSemanticToken("{colors.white}", "{colors.gray.900}"),
 
     surfaceRaised: defineSemanticToken(

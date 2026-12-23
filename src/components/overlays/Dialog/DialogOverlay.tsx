@@ -19,7 +19,10 @@ export type DialogOverlayProps = HTMLAttributes<HTMLDivElement>;
  * Hidden from assistive tech. Styled by the `DialogOverlay` recipe (a suspended dialog's backdrop is clear, so stacked dialogs do not double-dim); adjust it through `className` or the theme; it exposes
  * `data-state` (`open`/`closed`), `data-suspended`, and `data-variant`.
  */
-export const DialogOverlay = createComponent<DialogOverlayProps, HTMLDivElement>({
+export const DialogOverlay = createComponent<
+  DialogOverlayProps,
+  HTMLDivElement
+>({
   displayName: "Dialog.Overlay",
   __kui: { role: "overlay", groupSlot: "Dialog" },
   render: ({ className, ...props }, ref) => {
@@ -29,7 +32,12 @@ export const DialogOverlay = createComponent<DialogOverlayProps, HTMLDivElement>
       <div
         aria-hidden="true"
         {...props}
-        className={cn(resolveRecipe(theme.recipes.DialogOverlay, { stack: ctx.isSuspended ? "suspended" : "top" }), className)}
+        className={cn(
+          resolveRecipe(theme.recipes.DialogOverlay, {
+            stack: ctx.isSuspended ? "suspended" : "top",
+          }),
+          className,
+        )}
         ref={composeRefs<HTMLDivElement>(ref, ctx.overlayRef as never)}
         data-part="overlay"
         data-state={ctx.open ? "open" : "closed"}

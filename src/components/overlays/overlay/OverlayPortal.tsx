@@ -3,9 +3,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-
-import { useOverlayContainer } from "./overlay.context";
-import type { OverlayLayerName } from "./overlay.context";
+import { type OverlayLayerName, useOverlayContainer } from "./overlay.context";
 
 export interface OverlayPortalProps {
   /** What to render in the overlay layer. */
@@ -43,7 +41,11 @@ export interface OverlayPortalProps {
  * </OverlayPortal>
  * ```
  */
-export function OverlayPortal({ children, layer = "popover", container }: OverlayPortalProps) {
+export function OverlayPortal({
+  children,
+  layer = "popover",
+  container,
+}: OverlayPortalProps) {
   const layerEl = useOverlayContainer(layer);
 
   // False on the server and during the first client render. The body fallback waits for this so a
@@ -52,7 +54,10 @@ export function OverlayPortal({ children, layer = "popover", container }: Overla
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const target = container !== undefined ? container : layerEl ?? (mounted ? document.body : null);
+  const target =
+    container !== undefined
+      ? container
+      : (layerEl ?? (mounted ? document.body : null));
 
   return target ? createPortal(children, target) : null;
 }

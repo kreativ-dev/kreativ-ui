@@ -108,7 +108,7 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
       fontSize,
     } = useSizeStyle(size, !hasLabels, "checkbox", {
       widthFromHeight: true,
-      sizeOffset: "7px",
+      sizeOffset: "10px",
       includeWidth: true,
     });
 

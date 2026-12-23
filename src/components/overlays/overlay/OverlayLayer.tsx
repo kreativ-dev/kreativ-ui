@@ -1,7 +1,6 @@
 "use client";
 
-import { OVERLAY_Z_INDEX } from "./overlay.context";
-import type { OverlayLayerName } from "./overlay.context";
+import { type OverlayLayerName, OVERLAY_Z_INDEX } from "./overlay.context";
 
 export interface OverlayLayerProps {
   /** Which layer this element is. */

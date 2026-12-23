@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "react";
 import { createComponent } from "@splenddev/kreativ-core/utils";
 
 import { useGuidedTour } from "./GuidedTour.context";
+import { useGuidedTourRecipe } from "./GuidedTour.recipe";
 
 export type GuidedTourTitleProps = Omit<
   HTMLAttributes<HTMLHeadingElement>,
@@ -23,11 +24,16 @@ export const GuidedTourTitle = createComponent<
 >({
   displayName: "GuidedTour.Title",
   __kui: { role: "display", groupSlot: "GuidedTour" },
-  render: (props, ref) => {
+  render: ({ className, ...props }, ref) => {
     const { activeStep } = useGuidedTour("GuidedTour.Title");
     if (!activeStep?.title) return null;
     return (
-      <h2 {...props} ref={ref} data-part="title">
+      <h2
+        {...props}
+        ref={ref}
+        data-part="title"
+        className={useGuidedTourRecipe("GuidedTourTitle", className)}
+      >
         {activeStep.title}
       </h2>
     );
@@ -43,11 +49,16 @@ export const GuidedTourDescription = createComponent<
 >({
   displayName: "GuidedTour.Description",
   __kui: { role: "display", groupSlot: "GuidedTour" },
-  render: (props, ref) => {
+  render: ({ className, ...props }, ref) => {
     const { activeStep } = useGuidedTour("GuidedTour.Description");
     if (!activeStep?.content) return null;
     return (
-      <div {...props} ref={ref} data-part="description">
+      <div
+        {...props}
+        ref={ref}
+        data-part="description"
+        className={useGuidedTourRecipe("GuidedTourDescription", className)}
+      >
         {activeStep.content}
       </div>
     );

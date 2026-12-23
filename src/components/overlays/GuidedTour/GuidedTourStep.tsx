@@ -15,9 +15,10 @@ import { composeRefs } from "@splenddev/kreativ-core";
 import { createComponent } from "@splenddev/kreativ-core/utils";
 
 import { OVERLAY_Z_INDEX } from "../overlay";
-// Swap for the repo's shared Slot/asChild helper if there is one.
+
 import { composeOntoChild } from "../Dialog/Dialog.asChild";
 import { useGuidedTour } from "./GuidedTour.context";
+import { useGuidedTourRecipe } from "./GuidedTour.recipe";
 
 export interface GuidedTourStepProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -108,6 +109,7 @@ export const GuidedTourStep = createComponent<
       asChild = false,
       children,
       style,
+      className,
       ...rest
     },
     ref,
@@ -115,20 +117,14 @@ export const GuidedTourStep = createComponent<
     const tour = useGuidedTour("GuidedTour.Step");
     const autoId = useId();
     const id = idProp ?? autoId;
-    // A ref, not state: state would delay registration by a render, and the root decides things
-    // (autoStart) in the commit the Steps mount in.
     const elementRef = useRef<HTMLElement | null>(null);
     const setElementRef = useCallback((node: HTMLElement | null) => {
       elementRef.current = node;
     }, []);
 
-    // The registration reads live props through a ref, so editing a step's text never
-    // unregisters it (which would flicker the tour into "resolving").
     const live = useRef({ title, content, placement, lift });
     live.current = { title, content, placement, lift };
 
-    // Registered in a layout effect: refs are attached before it runs, so the root already knows
-    // about this step by the time its own effects run in the same commit.
     const { registerStep, touchStep } = tour;
     useLayoutEffect(() => {
       const element = elementRef.current;
@@ -141,7 +137,6 @@ export const GuidedTourStep = createComponent<
 
     const active = tour.status === "running" && tour.activeStep?.id === id;
 
-    // `z-index` does nothing on a static element, so lift also sets `position: relative`, but only when needed.
     const [needsPosition, setNeedsPosition] = useState(false);
     const lifted = active && lift;
     useLayoutEffect(() => {
@@ -154,7 +149,7 @@ export const GuidedTourStep = createComponent<
       "data-part": "step",
       "data-state": active ? "active" : "inactive",
       "data-guided-tour-step": id,
-      // Lift wins over the consumer's own position/z-index, since it only works with both set.
+
       style: lifted
         ? {
             ...style,
@@ -165,7 +160,6 @@ export const GuidedTourStep = createComponent<
     };
 
     if (asChild) {
-      // Merge onto the consumer's element itself; the state context wraps the result, not the child.
       return (
         <StepStateContext.Provider value={{ active }}>
           {composeOntoChild(
@@ -182,6 +176,7 @@ export const GuidedTourStep = createComponent<
         {...rest}
         {...injected}
         ref={composeRefs<HTMLDivElement>(ref, setElementRef)}
+        className={useGuidedTourRecipe("GuidedTourStep", className)}
       >
         <StepStateContext.Provider value={{ active }}>
           {children}

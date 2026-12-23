@@ -71,3 +71,5 @@ export type OverscrollBehaviorProp =
   | false
   | OverscrollValue
   | { x?: AxisOverscroll; y?: AxisOverscroll };
+
+export type ElementPlacement = "inline" | "overlay";

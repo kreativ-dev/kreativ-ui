@@ -125,16 +125,12 @@ export function DialogRoot({
 
   const { stack, isTopmost, isSuspended } = useDialogState(id);
 
-  // Register while open. Layout effect so the dialog is already topmost on the first
-  // painted frame, not one frame late. Cleanup covers close and unmount alike.
   useLayoutEffect(() => {
     if (!open) return;
     stack.register(id);
     return () => stack.unregister(id);
   }, [open, id, stack]);
 
-  // Escape is owned here, not by Content. Topmost is checked at event time against the live
-  // stack, so a dialog that was topmost a moment ago cannot act on a stale render value.
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -149,8 +145,6 @@ export function DialogRoot({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, id, stack, setOpen]);
 
-  // Title/Description announce themselves so Content only wires aria attributes to ids that
-  // exist. A counter (not a boolean) survives two parts mounting and one unmounting.
   const [titleCount, setTitleCount] = useState(0);
   const [descriptionCount, setDescriptionCount] = useState(0);
 
@@ -163,8 +157,6 @@ export function DialogRoot({
     return () => setDescriptionCount((n) => n - 1);
   }, []);
 
-  // Step state lives here (not in Steps) because StepIndicator/Back/Next are siblings of Steps.
-  // It is not reset when the dialog closes; use controlled mode or a `key` to reset.
   const [rawStep, setRawStep] = useControllableState<number>({
     value: stepProp,
     defaultValue: defaultStep,

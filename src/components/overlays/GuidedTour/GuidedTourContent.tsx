@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import {
   autoUpdate,
+  arrow,
   flip,
   offset,
   shift,
@@ -16,12 +17,18 @@ import { OverlayPortal } from "../overlay";
 import { useGuidedTour } from "./GuidedTour.context";
 import type { GuidedTourContextValue } from "./GuidedTour.context";
 import {
+  ArrowSide,
+  GuidedTourContentContext,
+} from "./GuidedTour.Content.context";
+import {
   GuidedTourControls,
   GuidedTourPrevious,
   GuidedTourNext,
   GuidedTourClose,
 } from "./GuidedTourControls";
 import { GuidedTourTitle, GuidedTourDescription } from "./GuidedTourText";
+import { useGuidedTourRecipe } from "./GuidedTour.recipe";
+import { GuidedTourArrow } from "./GuidedTourArrow";
 
 export interface GuidedTourContentProps extends Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -34,6 +41,7 @@ export interface GuidedTourContentProps extends Omit<
   children?: ReactNode | ((tour: GuidedTourContextValue) => ReactNode);
   /** Distance between the target and the popover, in px. @default 12 */
   offset?: number;
+  showArrow?: boolean;
 }
 
 /**
@@ -50,19 +58,46 @@ export const GuidedTourContent = createComponent<
 >({
   displayName: "GuidedTour.Content",
   __kui: { role: "overlay", groupSlot: "GuidedTour" },
-  render: ({ children, offset: gap = 12, style, ...rest }, ref) => {
+  render: (
+    { className, children, offset: gap = 12, style, showArrow, ...rest },
+    ref,
+  ) => {
     const tour = useGuidedTour("GuidedTour.Content");
     const { status, activeTarget, activeStep, activeStepIndex, total } = tour;
     const visible =
       status === "running" && activeTarget !== null && activeStep !== null;
 
-    const { refs, floatingStyles, placement } = useFloating({
+    const arrowRef = useRef<HTMLDivElement | null>(null);
+
+    const { refs, floatingStyles, placement, middlewareData } = useFloating({
       placement: activeStep?.placement ?? "bottom",
       open: visible,
       elements: { reference: activeTarget },
-      middleware: [offset(gap), flip(), shift({ padding: 8 })],
+      middleware: [
+        offset(gap),
+        flip(),
+        shift({ padding: 8 }),
+        arrow({ element: arrowRef }),
+      ],
       whileElementsMounted: autoUpdate,
     });
+
+    const side = placement.split("-")[0] as "top" | "right" | "bottom" | "left";
+
+    const staticSide = {
+      top: "bottom",
+      right: "left",
+      bottom: "top",
+      left: "right",
+    }[side];
+
+    const arrowData = middlewareData.arrow;
+
+    const arrowStyle = {
+      left: arrowData?.x != null ? `${arrowData.x}px` : undefined,
+      top: arrowData?.y != null ? `${arrowData.y}px` : undefined,
+      [staticSide]: "-4px",
+    } as React.CSSProperties;
 
     const [node, setNode] = useState<HTMLDivElement | null>(null);
     const stepId = activeStep?.id;
@@ -75,34 +110,51 @@ export const GuidedTourContent = createComponent<
     const title =
       typeof activeStep.title === "string" ? `: ${activeStep.title}` : "";
     return (
-      <OverlayPortal layer="toast">
-        <div
-          role="dialog"
-          aria-label={`Step ${activeStepIndex + 1} of ${total}${title}`}
-          tabIndex={-1}
-          {...rest}
-          ref={composeRefs<HTMLDivElement>(ref, refs.setFloating, setNode)}
-          style={{ ...floatingStyles, ...style }}
-          data-part="content"
-          data-placement={placement}
-        >
-          {typeof children === "function" ? (
-            children(tour)
-          ) : children !== undefined ? (
-            children
-          ) : (
-            <>
-              <GuidedTourTitle />
-              <GuidedTourDescription />
-              <GuidedTourControls>
-                <GuidedTourPrevious />
-                <GuidedTourNext />
-                <GuidedTourClose />
-              </GuidedTourControls>
-            </>
-          )}
-        </div>
-      </OverlayPortal>
+      <GuidedTourContentContext.Provider
+        value={{
+          arrowRef,
+          arrowStyle,
+          arrowSide: staticSide as ArrowSide,
+          hideArrow: !arrowData,
+        }}
+      >
+        <OverlayPortal layer="toast">
+          <div
+            ref={composeRefs<HTMLDivElement>(ref, refs.setFloating)}
+            style={floatingStyles}
+            className="relative isolate"
+          >
+            {showArrow && <GuidedTourArrow />}
+
+            <div
+              role="dialog"
+              aria-label={`Step ${activeStepIndex + 1} of ${total}${title}`}
+              tabIndex={-1}
+              ref={setNode}
+              {...rest}
+              className={useGuidedTourRecipe("GuidedTourContent", className)}
+              data-part="content"
+              data-placement={placement}
+            >
+              {typeof children === "function" ? (
+                children(tour)
+              ) : children !== undefined ? (
+                children
+              ) : (
+                <>
+                  <GuidedTourTitle />
+                  <GuidedTourDescription />
+                  <GuidedTourControls>
+                    <GuidedTourPrevious />
+                    <GuidedTourNext />
+                    <GuidedTourClose />
+                  </GuidedTourControls>
+                </>
+              )}
+            </div>
+          </div>
+        </OverlayPortal>
+      </GuidedTourContentContext.Provider>
     );
   },
 });

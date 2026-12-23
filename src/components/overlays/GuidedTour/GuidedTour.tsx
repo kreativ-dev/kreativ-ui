@@ -11,15 +11,17 @@ import {
   GuidedTourNext,
   GuidedTourClose,
 } from "./GuidedTourControls";
+import { GuidedTourArrow } from "./GuidedTourArrow";
 
 /**
  * A guided tour. See {@link GuidedTourRoot} for props and examples.
  *
- * Parts: `GuidedTour.Step`, `GuidedTour.Spotlight`, `GuidedTour.Content`, `GuidedTour.Title`,
+ * Parts: `GuidedTour.Arrow`, `GuidedTour.Step`, `GuidedTour.Spotlight`, `GuidedTour.Content`, `GuidedTour.Title`,
  * `GuidedTour.Description`, `GuidedTour.Controls`, `GuidedTour.Previous`, `GuidedTour.Next`,
  * `GuidedTour.Close`.
  */
 export const GuidedTour = Object.assign(GuidedTourRoot, {
+  Arrow: GuidedTourArrow,
   Step: GuidedTourStep,
   Spotlight: GuidedTourSpotlight,
   Content: GuidedTourContent,

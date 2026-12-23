@@ -14,6 +14,7 @@
   --color-kui-surface-raised: rgb(var(--kui-colors-surface-raised));
   --color-kui-surface-sunken: rgb(var(--kui-colors-surface-sunken));
   --color-kui-background: rgb(var(--kui-colors-background));
+  --color-kui-overlay: rgb(var(--kui-colors-overlay));
 
   --color-kui-border: rgb(var(--kui-colors-border));
 
@@ -98,6 +99,10 @@
   --animate-kui-state-error: var(--kui-animations-state-error);
   --animate-kui-state-success: var(--kui-animations-state-success);
   --animate-kui-state-warning: var(--kui-animations-state-warning);
+
+  --shadow-kui-sm: 0 1px 2px rgb(var(--kui-colors-dark) / 0.25);
+  --shadow-kui-md: 0 4px 12px rgb(var(--kui-colors-dark) / 0.35);
+  --shadow-kui-lg: 0 8px 24px rgb(var(--kui-colors-dark) / 0.45);
 }
 
 @theme inline {

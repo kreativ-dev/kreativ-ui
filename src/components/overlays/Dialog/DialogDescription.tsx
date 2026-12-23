@@ -16,13 +16,28 @@ export type DialogDescriptionProps = HTMLAttributes<HTMLParagraphElement>;
  * Supporting text for the dialog, rendered as a `<p>`. While mounted, `Dialog.Content` points its
  * `aria-describedby` at it. Its `id` is owned by the dialog; a custom `id` is ignored.
  */
-export const DialogDescription = createComponent<DialogDescriptionProps, HTMLParagraphElement>({
+export const DialogDescription = createComponent<
+  DialogDescriptionProps,
+  HTMLParagraphElement
+>({
   displayName: "Dialog.Description",
   __kui: { role: "display", groupSlot: "Dialog" },
   render: ({ className, ...props }, ref) => {
     const { theme } = useTheme();
-    const { descriptionId, registerDescription } = useDialogContext("Dialog.Description");
+    const { descriptionId, registerDescription } =
+      useDialogContext("Dialog.Description");
     useEffect(() => registerDescription(), [registerDescription]);
-    return <p {...props} className={cn(resolveRecipe(theme.recipes.DialogDescription), className)} ref={ref} id={descriptionId} data-part="description" />;
+    return (
+      <p
+        {...props}
+        className={cn(
+          resolveRecipe(theme.recipes.DialogDescription),
+          className,
+        )}
+        ref={ref}
+        id={descriptionId}
+        data-part="description"
+      />
+    );
   },
 });

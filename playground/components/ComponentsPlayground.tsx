@@ -34,6 +34,7 @@ import { SyntaxHighlighterDemo } from "./SyntaxHighlighterDemo";
 import { ResizableDemo } from "./ResizableDemo";
 import { ShapeDemo } from "./ShapeDemo";
 import { LightBoxDemo } from "./LightboxDemo";
+import { GuidedTourDemo } from "./GuidedTourDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -124,6 +125,11 @@ const SECTIONS = [
     key: "lightbox",
     label: "Light Box",
     render: () => <LightBoxDemo />,
+  },
+  {
+    key: "guided-tour",
+    label: "Guided Tour",
+    render: () => <GuidedTourDemo />,
   },
 ] as const;
 

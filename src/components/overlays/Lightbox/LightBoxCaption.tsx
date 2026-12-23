@@ -2,7 +2,7 @@
 
 import type { HTMLAttributes, ReactNode } from "react";
 import { createComponent } from "@splenddev/kreativ-core/utils";
-
+import { useLightBoxRecipe } from "./LightBox.recipe";
 import { useLightBox } from "./LightBox.context";
 import type { LightBoxItem } from "./LightBox.context";
 
@@ -23,13 +23,21 @@ export const LightBoxCaption = createComponent<
 >({
   displayName: "LightBox.Caption",
   __kui: { role: "display", groupSlot: "LightBox" },
-  render: ({ children, ...props }, ref) => {
+  render: ({ children, className, ...props }, ref) => {
     const { items, activeIndex } = useLightBox("LightBox.Caption");
     const item = items[activeIndex];
+
     const content = item ? (children ? children(item) : item.caption) : null;
+
     if (!content) return null;
+
     return (
-      <p {...props} ref={ref} data-part="caption">
+      <p
+        {...props}
+        ref={ref}
+        className={useLightBoxRecipe("LightBoxCaption", className)}
+        data-part="caption"
+      >
         {content}
       </p>
     );

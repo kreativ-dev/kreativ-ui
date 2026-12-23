@@ -86,7 +86,6 @@ function TooltipRoot({
   const id = React.useId();
   const provider = React.useContext(TooltipProviderContext);
 
-
   const { refs, floatingStyles, context, placement, middlewareData } =
     useFloating({
       open,

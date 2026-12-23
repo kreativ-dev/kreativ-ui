@@ -23,7 +23,10 @@ export interface DialogPortalProps {
  *
  * Renders no DOM of its own.
  */
-export function DialogPortal({ children, forceMount = false }: DialogPortalProps) {
+export function DialogPortal({
+  children,
+  forceMount = false,
+}: DialogPortalProps) {
   const { open } = useDialogContext("Dialog.Portal");
   if (!open && !forceMount) return null;
   return <OverlayPortal layer="modal">{children}</OverlayPortal>;

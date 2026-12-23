@@ -9,6 +9,7 @@ import type {
 import { createComponent } from "@splenddev/kreativ-core/utils";
 
 import { useGuidedTour } from "./GuidedTour.context";
+import { useGuidedTourRecipe } from "./GuidedTour.recipe";
 
 export type GuidedTourControlsProps = HTMLAttributes<HTMLDivElement>;
 
@@ -19,16 +20,19 @@ export const GuidedTourControls = createComponent<
 >({
   displayName: "GuidedTour.Controls",
   __kui: { role: "layout", groupSlot: "GuidedTour" },
-  render: (props, ref) => {
+  render: ({ className, children, ...props }, ref) => {
     useGuidedTour("GuidedTour.Controls");
     return (
       <div
         role="group"
         aria-label="Tour controls"
         {...props}
+        className={useGuidedTourRecipe("GuidedTourControls", className)}
         ref={ref}
         data-part="controls"
-      />
+      >
+        {children}
+      </div>
     );
   },
 });
@@ -51,7 +55,10 @@ export const GuidedTourPrevious = createComponent<
 >({
   displayName: "GuidedTour.Previous",
   __kui: { role: "action", groupSlot: "GuidedTour" },
-  render: ({ children = "Back", onClick, disabled, ...rest }, ref) => {
+  render: (
+    { children = "Back", className, onClick, disabled, ...rest },
+    ref,
+  ) => {
     const { previous, status, isFirst } = useGuidedTour("GuidedTour.Previous");
     return (
       <button
@@ -60,6 +67,7 @@ export const GuidedTourPrevious = createComponent<
         ref={ref}
         disabled={disabled || status !== "running" || isFirst}
         data-part="previous"
+        className={useGuidedTourRecipe("GuidedTourPrevious", className)}
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
           if (!e.defaultPrevented) previous();
@@ -83,7 +91,7 @@ export const GuidedTourNext = createComponent<
 >({
   displayName: "GuidedTour.Next",
   __kui: { role: "action", groupSlot: "GuidedTour" },
-  render: ({ children, onClick, disabled, ...rest }, ref) => {
+  render: ({ className, children, onClick, disabled, ...rest }, ref) => {
     const { next, status, isLast } = useGuidedTour("GuidedTour.Next");
     return (
       <button
@@ -92,6 +100,7 @@ export const GuidedTourNext = createComponent<
         ref={ref}
         disabled={disabled || status !== "running"}
         data-part="next"
+        className={useGuidedTourRecipe("GuidedTourNext", className)}
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
           if (!e.defaultPrevented) next();
@@ -114,7 +123,7 @@ export const GuidedTourClose = createComponent<
 >({
   displayName: "GuidedTour.Close",
   __kui: { role: "action", groupSlot: "GuidedTour" },
-  render: ({ children = "Skip", onClick, ...rest }, ref) => {
+  render: ({ className, children = "Skip", onClick, ...rest }, ref) => {
     const { dismiss } = useGuidedTour("GuidedTour.Close");
     return (
       <button
@@ -122,6 +131,7 @@ export const GuidedTourClose = createComponent<
         {...rest}
         ref={ref}
         data-part="close"
+        className={useGuidedTourRecipe("GuidedTourClose", className)}
         onClick={(e: MouseEvent<HTMLButtonElement>) => {
           onClick?.(e);
           if (!e.defaultPrevented) dismiss();
