@@ -109,6 +109,12 @@ export const GuidedTourContent = createComponent<
 
     const title =
       typeof activeStep.title === "string" ? `: ${activeStep.title}` : "";
+    const contentStyle = {
+      ...floatingStyles,
+      ...style,
+      "--kui-tour-arrow-x": `${arrowData?.x ?? 0}px`,
+      "--kui-tour-arrow-y": `${arrowData?.y ?? 0}px`,
+    } as React.CSSProperties;
     return (
       <GuidedTourContentContext.Provider
         value={{
@@ -124,13 +130,15 @@ export const GuidedTourContent = createComponent<
             style={floatingStyles}
             className="relative isolate"
           >
-            {showArrow && <GuidedTourArrow />}
+            {showArrow && <GuidedTourArrow  />}
 
             <div
               role="dialog"
               aria-label={`Step ${activeStepIndex + 1} of ${total}${title}`}
               tabIndex={-1}
               ref={setNode}
+              style={contentStyle}
+              data-arrow-side={showArrow ? staticSide : undefined}
               {...rest}
               className={useGuidedTourRecipe("GuidedTourContent", className)}
               data-part="content"

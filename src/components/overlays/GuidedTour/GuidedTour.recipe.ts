@@ -44,6 +44,29 @@ export const guidedTourContentRecipe = defineRecipe({
     "rounded-xl border border-kui-border",
     "bg-kui-surface-raised p-4 text-kui-text",
     "shadow-xl outline-none",
+
+    "after:absolute after:z-10 after:content-['']",
+    "after:bg-kui-surface-raised",
+
+    "data-[arrow-side=top]:after:left-[calc(var(--kui-tour-arrow-x)-2px)]",
+    "data-[arrow-side=top]:after:top-[-1px]",
+    "data-[arrow-side=top]:after:h-[2px]",
+    "data-[arrow-side=top]:after:w-[14px]",
+
+    "data-[arrow-side=bottom]:after:left-[calc(var(--kui-tour-arrow-x)-2px)]",
+    "data-[arrow-side=bottom]:after:bottom-[-1px]",
+    "data-[arrow-side=bottom]:after:h-[2px]",
+    "data-[arrow-side=bottom]:after:w-[14px]",
+
+    "data-[arrow-side=left]:after:left-[-1px]",
+    "data-[arrow-side=left]:after:top-[calc(var(--kui-tour-arrow-y)-2px)]",
+    "data-[arrow-side=left]:after:h-[14px]",
+    "data-[arrow-side=left]:after:w-[2px]",
+
+    "data-[arrow-side=right]:after:right-[-1px]",
+    "data-[arrow-side=right]:after:top-[calc(var(--kui-tour-arrow-y)-2px)]",
+    "data-[arrow-side=right]:after:h-[14px]",
+    "data-[arrow-side=right]:after:w-[2px]",
   ].join(" "),
 });
 
@@ -111,19 +134,15 @@ export const guidedTourArrowRecipe = defineRecipe({
     "pointer-events-none",
     "data-[hide]:hidden",
 
-    // Arrow sits above the content.
     "data-[side=top]:border-r-0",
     "data-[side=top]:border-b-0",
 
-    // Arrow sits below the content.
     "data-[side=bottom]:border-l-0",
     "data-[side=bottom]:border-t-0",
 
-    // Arrow sits to the left of the content.
     "data-[side=left]:border-r-0",
     "data-[side=left]:border-t-0",
 
-    // Arrow sits to the right of the content.
     "data-[side=right]:border-l-0",
     "data-[side=right]:border-b-0",
   ].join(" "),
