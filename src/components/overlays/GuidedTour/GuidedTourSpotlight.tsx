@@ -60,6 +60,12 @@ export const GuidedTourSpotlight = createComponent<
     );
     const visible = status === "running" && activeTarget !== null;
     const box = useTargetBox(visible ? activeTarget : null);
+
+    const recipeClassName = useGuidedTourRecipe(
+      "GuidedTourSpotlight",
+      className,
+    );
+
     if (!visible || !box) return null;
 
     const lifted = activeStep?.lift === true;
@@ -84,7 +90,7 @@ export const GuidedTourSpotlight = createComponent<
               ? undefined
               : `${hole.x},${hole.y},${hole.width},${hole.height}`
           }
-          className={useGuidedTourRecipe("GuidedTourSpotlight", className)}
+          className={recipeClassName}
           style={
             {
               backdropFilter: blur > 0 ? `blur(${blur}px)` : undefined,

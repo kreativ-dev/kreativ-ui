@@ -16,6 +16,10 @@ import type {
   VariantProps,
 } from "@splenddev/kreativ-core";
 import { ItemBaseProps } from "@/components/overlays/Menu/Menu";
+import type {
+  CollectionOptions,
+  CollectionOption,
+} from "@/components/collections/Collection.types";
 
 export interface SelectRootProps
   extends
@@ -51,6 +55,8 @@ export interface SelectItemProps
   extends Omit<ItemBaseProps, "children">, Styleable {
   value: string;
   children: ReactNode;
+  /** Internal label displayed in the trigger after selection. */
+  selectedLabel?: ReactNode;
 }
 
 export interface SelectContentProps
@@ -64,7 +70,16 @@ export interface SelectValueProps extends Styleable {
 }
 
 export interface SelectGroupProps
-  extends Styleable, Required<Pick<BaseProps, "children">> {}
+  extends Styleable, Required<Pick<BaseProps, "children">>,DisabledProps {}
 
 export interface SelectLabelProps
   extends Styleable, Required<Pick<BaseProps, "children">> {}
+
+export type SelectOption = CollectionOption;
+export type SelectOptions = CollectionOptions;
+
+export interface SelectProps extends Omit<SelectRootProps, "children"> {
+  options?: SelectOptions;
+  children?: ReactNode;
+  label?: ReactNode;
+}

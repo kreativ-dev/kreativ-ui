@@ -68,10 +68,10 @@ export const GuidedTourContent = createComponent<
       status === "running" && activeTarget !== null && activeStep !== null;
 
     const arrowRef = useRef<HTMLDivElement | null>(null);
-
     const { refs, floatingStyles, placement, middlewareData } = useFloating({
       placement: activeStep?.placement ?? "bottom",
       open: visible,
+      strategy: "fixed",
       elements: { reference: activeTarget },
       middleware: [
         offset(gap),
@@ -81,6 +81,21 @@ export const GuidedTourContent = createComponent<
       ],
       whileElementsMounted: autoUpdate,
     });
+
+    useEffect(() => {
+      if (visible && activeTarget) {
+        console.log("reference rect", activeTarget.getBoundingClientRect());
+        console.log("floatingStyles", floatingStyles);
+        console.log("overlay root position check", {
+          overlayRoot: document.querySelector(
+            '[data-kui-overlay-layer="toast"]',
+          ),
+          overlayRootRect: document
+            .querySelector('[data-kui-overlay-layer="toast"]')
+            ?.getBoundingClientRect(),
+        });
+      }
+    }, [visible, activeTarget, floatingStyles]);
 
     const side = placement.split("-")[0] as "top" | "right" | "bottom" | "left";
 
@@ -105,12 +120,14 @@ export const GuidedTourContent = createComponent<
       if (visible && node) node.focus({ preventScroll: true });
     }, [visible, node, stepId]);
 
+    const recipeClassName = useGuidedTourRecipe("GuidedTourContent", className);
+
     if (!visible || !activeStep) return null;
+    console.log("GuidedTour.Content rendering", { children, activeStep });
 
     const title =
       typeof activeStep.title === "string" ? `: ${activeStep.title}` : "";
     const contentStyle = {
-      ...floatingStyles,
       ...style,
       "--kui-tour-arrow-x": `${arrowData?.x ?? 0}px`,
       "--kui-tour-arrow-y": `${arrowData?.y ?? 0}px`,
@@ -130,7 +147,7 @@ export const GuidedTourContent = createComponent<
             style={floatingStyles}
             className="relative isolate"
           >
-            {showArrow && <GuidedTourArrow  />}
+            {showArrow && <GuidedTourArrow />}
 
             <div
               role="dialog"
@@ -140,7 +157,7 @@ export const GuidedTourContent = createComponent<
               style={contentStyle}
               data-arrow-side={showArrow ? staticSide : undefined}
               {...rest}
-              className={useGuidedTourRecipe("GuidedTourContent", className)}
+              className={recipeClassName}
               data-part="content"
               data-placement={placement}
             >

@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useId, useMemo, useRef, type ReactNode } from "react";
-import { createComponent } from "@splenddev/kreativ-core";
-import { useControllableState } from "@splenddev/kreativ-core/hooks";
+import { createComponent, createFromProps } from "@splenddev/kreativ-core";
+import {
+  useControllableState,
+  useProviderDefaults,
+} from "@splenddev/kreativ-core/hooks";
 import { useOptionalFormField } from "../FormField/FormField.context";
 import { SelectContext, type SelectContextValue } from "./Select.context";
 import { collectItems } from "./Select.items";
@@ -25,8 +28,14 @@ export const SelectRoot = createComponent<SelectRootProps, HTMLDivElement>({
       motionGated: true,
     },
   },
-  render: (
-    {
+  render: (consumerProps, ref) => {
+    const autoId = useId();
+    const field = useOptionalFormField();
+    const triggerId = field?.id ?? autoId;
+
+    const { Root: providerDefaults } = useProviderDefaults("Select");
+
+    const {
       value: valueProp,
       defaultValue,
       onValueChange,
@@ -47,12 +56,7 @@ export const SelectRoot = createComponent<SelectRootProps, HTMLDivElement>({
       defaultOpen,
       onOpenChange,
       children,
-    },
-    ref,
-  ) => {
-    const autoId = useId();
-    const field = useOptionalFormField();
-    const triggerId = field?.id ?? autoId;
+    } = createFromProps<SelectRootProps>({ providerDefaults, consumerProps });
 
     const [value, setValue] = useControllableState<string | undefined>({
       value: valueProp,

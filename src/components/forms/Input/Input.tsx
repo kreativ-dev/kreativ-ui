@@ -2,13 +2,17 @@
 
 import type { ReactNode } from "react";
 
-import { createComponent } from "@splenddev/kreativ-core/utils";
+import {
+  createComponent,
+  createFromProps,
+} from "@splenddev/kreativ-core/utils";
 
 import { inputKindDefaults } from "./Input.constants";
 import { inputKindIcons } from "./Input.icons";
 import type { InputProps } from "./Input.types";
 import { renderBaseInput } from "./Input.base";
 import { SingleFormControlComponent } from "@/types";
+import { useProviderDefaults } from "@splenddev/kreativ-core/hooks";
 
 const InputBase = createComponent<InputProps, HTMLInputElement>({
   displayName: "Input",
@@ -46,8 +50,9 @@ const InputBase = createComponent<InputProps, HTMLInputElement>({
       prop: "size",
     },
   },
-  render: (
-    {
+  render: (consumerProps, ref) => {
+    const providerDefaults = useProviderDefaults("Input");
+    const {
       kind = "text",
       hideKindIcon = false,
       type: typeProp,
@@ -57,9 +62,7 @@ const InputBase = createComponent<InputProps, HTMLInputElement>({
       startIcon,
       value,
       ...rest
-    },
-    ref,
-  ) => {
+    } = createFromProps<InputProps>({ providerDefaults, consumerProps });
     const kindDefaults = inputKindDefaults[kind];
     const KindIcon = inputKindIcons[kind];
 

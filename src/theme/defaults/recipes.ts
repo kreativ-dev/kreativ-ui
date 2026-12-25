@@ -1,4 +1,3 @@
-import { dialogRecipes } from "@/components";
 import { codeBlockRecipes } from "@/components/code/CodeBlock/CodeBlock.recipe";
 import { toastRecipes } from "@/components/feedback/Toast/Toast.recipe";
 import { resizableRecipes } from "@/components/layout/Resizable/Resizable.recipe";
@@ -47,6 +46,9 @@ import { scrollAreaRecipe } from "./recipes/scrollArea";
 import { switchRecipe } from "./recipes/switch";
 import { textareaRecipe } from "./recipes/textarea";
 import { guidedTourRecipes } from "@/components/overlays/GuidedTour/GuidedTour.recipe";
+import { feedbackRecipes } from "@/components/feedback/Feedback/Feedback.recipe";
+import { loaderRecipes } from "@/components/feedback/Loader/Loader.recipe";
+import { dialogRecipes } from "@/components/overlays/Dialog/Dialog.recipe";
 
 export const defaultRecipes = {
   Box: boxRecipe,
@@ -91,4 +93,6 @@ export const defaultRecipes = {
   ...dialogRecipes,
   ...lightBoxRecipes,
   ...guidedTourRecipes,
+  ...feedbackRecipes,
+  ...loaderRecipes,
 } satisfies RecipeCollection;

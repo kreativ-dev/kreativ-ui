@@ -6,16 +6,22 @@ import { SelectGroupContext } from "./Select.context";
 import type { SelectLabelProps } from "./Select.types";
 
 export function SelectLabel({ children, className }: SelectLabelProps) {
-    const id = useId();
-    const group = useContext(SelectGroupContext);
+  const id = useId();
+  const group = useContext(SelectGroupContext);
 
-    useEffect(() => {
-        group?.setHasLabel(id);
-    }, [group, id]);
+  useEffect(() => {
+    group?.setHasLabel(id);
+  }, [group, id]);
 
-    return (
-        <div id={id} className={cn("px-2.5 py-1.5 font-mono text-[11px] text-kui-text-muted", className)}>
-            {children}
-        </div>
-    );
+  return (
+    <div
+      id={id}
+      className={cn(
+        "px-2.5 py-1.5 font-mono text-[11px] text-kui-text-muted",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
 }

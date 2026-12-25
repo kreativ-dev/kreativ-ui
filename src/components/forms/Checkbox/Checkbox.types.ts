@@ -20,6 +20,7 @@ export interface CheckboxProps
     MotionGatedProps,
     ControlledProps<boolean, "checked", "defaultChecked", "onCheckedChange"> {
   indeterminate?: boolean;
+  readOnly?: boolean;
   size?: InputSize;
   disabled?: boolean;
   label?: ReactNode;

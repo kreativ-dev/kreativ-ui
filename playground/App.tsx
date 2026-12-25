@@ -31,6 +31,11 @@ export function App() {
       background="rgb(var(--kui-colors-background, 255 255 255))"
       textColor="rgb(var(--kui-colors-text, 0 0 0))"
       persistMode
+      defaults={{
+        Select: { Root: { size: "xs" } },
+        Checkbox: { size: "xs" },
+        Input: { size: "sm" },
+      }}
     >
       <ThemeStudio
         theme={theme}

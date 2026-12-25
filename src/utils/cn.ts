@@ -1,6 +1,5 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { defaultTokens } from "@/theme/defaults/tokens";
+import { defaultSemanticTokens } from "@/theme/defaults/semanticTokens";
+import { createKuiTwMerge } from "./createKuiTwMerge";
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+export const cn = createKuiTwMerge(defaultTokens, defaultSemanticTokens);

@@ -246,9 +246,6 @@ export function GuidedTourRoot({
     finish("dismissed", Math.max(activeStepIndex, lastIndex.current));
   }, [isActive, activeStepIndex, finish]);
 
-  // --- Target resolution: once per step, generation-scoped --------------------------------------
-  // Keyed on the active step's identity and what it points at, so unrelated step-list changes
-  // (another Step mounting, props changing) never restart resolution.
   const targetToken = activeStep ? activeStep.target : null;
 
   useLayoutEffect(() => {

@@ -3,14 +3,21 @@
 import {
   Children,
   CSSProperties,
-  forwardRef,
   useMemo,
   type KeyboardEvent,
   type Ref,
 } from "react";
 import { ChevronDown } from "lucide-react";
-import { composeRefs, useTheme } from "@splenddev/kreativ-core";
-import { useSizeStyle } from "@splenddev/kreativ-core/hooks";
+import {
+  composeRefs,
+  createComponent,
+  createFromProps,
+  useTheme,
+} from "@splenddev/kreativ-core";
+import {
+  useProviderDefaults,
+  useSizeStyle,
+} from "@splenddev/kreativ-core/hooks";
 import { useResponsiveStyles } from "@/hooks";
 import { ResponsiveStyle } from "@/components/internal/ResponsiveStyle";
 import { resolveRecipe } from "@/theme/recipes/resolveRecipe";
@@ -34,11 +41,25 @@ function withDefaultIconSize(
 
 const NO_RESPONSIVE_STYLES = {};
 
-export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
-  ({ className, children, startIcon, onKeyDown, ...props }, ref) => {
+export const SelectTrigger = createComponent<
+  SelectTriggerProps,
+  HTMLButtonElement
+>({
+  displayName: "SelectTrigger",
+  __kui: {
+    groupSlot: "Select",
+  },
+  render(consumerProps, ref) {
     const ctx = useSelectContext("Select.Trigger");
     const menu = useMenuContext("Select.Trigger");
     const { theme } = useTheme();
+    const { Trigger } = useProviderDefaults("Select");
+
+    const { className, children, startIcon, onKeyDown, ...props } =
+      createFromProps<SelectTriggerProps>({
+        providerDefaults: Trigger,
+        consumerProps,
+      });
 
     const resolvedSize = ctx.size ?? "xs";
 
@@ -175,6 +196,4 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
       </>
     );
   },
-);
-
-SelectTrigger.displayName = "SelectTrigger";
+});

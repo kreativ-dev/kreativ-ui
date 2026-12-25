@@ -1,6 +1,7 @@
 import type { Slots } from "@splenddev/kreativ-core";
 import type {
   ButtonProps,
+  CheckboxProps,
   InputProps,
   SelectContentProps,
   SelectGroupProps,
@@ -16,6 +17,7 @@ declare module "@splenddev/kreativ-core" {
     // flat components
     Button: ButtonProps;
     Input: InputProps;
+    Checkbox: CheckboxProps;
 
     // compound components: one props type per part
     Select: Slots<{

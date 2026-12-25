@@ -22,6 +22,7 @@ export interface FormFieldContextValue {
   invalid: boolean;
   required: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
 
   validateOn?: ValidateOn;
 
@@ -31,8 +32,6 @@ export interface FormFieldContextValue {
   registerLabel: (present: boolean) => void;
   registerDescription: (present: boolean) => void;
   hasExternalLabel: boolean;
-
- 
 }
 
 export const FormFieldContext = createContext<FormFieldContextValue | null>(

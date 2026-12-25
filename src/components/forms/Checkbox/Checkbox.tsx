@@ -3,8 +3,15 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { Check, Minus } from "lucide-react";
 
-import { createComponent, useTheme } from "@splenddev/kreativ-core";
-import { useSizeStyle } from "@splenddev/kreativ-core/hooks";
+import {
+  createComponent,
+  createFromProps,
+  useTheme,
+} from "@splenddev/kreativ-core";
+import {
+  useProviderDefaults,
+  useSizeStyle,
+} from "@splenddev/kreativ-core/hooks";
 
 import { cn } from "@/utils/cn";
 import { composeRefs } from "@/utils";
@@ -20,7 +27,7 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
   __kui: {
     role: "formControl",
     formControl: "single",
-    supports: { disabled: true, invalid: true, required: true },
+    supports: { disabled: true, invalid: true, required: true, readOnly: true },
     skeleton: "input-shaped",
     video: {
       id: "checkbox",
@@ -31,8 +38,12 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
       motionGated: true,
     },
   },
-  render: (
-    {
+  render: (consumerProps, ref) => {
+    const autoId = useId();
+    const field = useOptionalFormField();
+    const { theme } = useTheme();
+    const providerDefaults = useProviderDefaults("Checkbox");
+    const {
       className,
       checked: checkedProp,
       defaultChecked,
@@ -46,18 +57,15 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
       label,
       description,
       id: externalId,
+      readOnly,
       onChange: onChangeProp,
       required,
       ...props
-    },
-    ref,
-  ) => {
-    const autoId = useId();
-    const field = useOptionalFormField();
-    const { theme } = useTheme();
+    } = createFromProps<CheckboxProps>({ providerDefaults, consumerProps });
 
     const id = field?.id ?? externalId ?? autoId;
     const isDisabled = disabled || Boolean(field?.disabled);
+    const isReadOnly = readOnly || Boolean(field?.readOnly);
 
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -116,6 +124,7 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
       state,
       checked: checked || indeterminate,
       disabled: !!isDisabled,
+      readOnly: !!isReadOnly,
     });
 
     const statusTransition = useStatusTransition(state);
@@ -128,6 +137,12 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
       undefined;
 
     function handleChange(event: ChangeEvent<HTMLInputElement>) {
+      if (isReadOnly) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
       const nextChecked = event.target.checked;
 
       if (!isControlled) {
@@ -171,14 +186,18 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
             type="checkbox"
             checked={checked}
             disabled={isDisabled}
+            readOnly={isReadOnly}
+            aria-readonly={isReadOnly || undefined}
             required={required ?? field?.required}
             onChange={handleChange}
             aria-invalid={isInvalid || undefined}
             aria-describedby={describedBy}
             data-invalid={isInvalid || undefined}
+            data-readonly={isReadOnly || undefined}
             className={cn(
               "peer absolute inset-0 z-10 m-0 h-full w-full",
               "cursor-pointer opacity-0",
+              isReadOnly && "cursor-default",
               "disabled:cursor-not-allowed",
             )}
           />
@@ -204,7 +223,7 @@ export const Checkbox = createComponent<CheckboxProps, HTMLInputElement>({
             htmlFor={id}
             className={cn(
               "flex flex-col gap-px",
-              !isDisabled && "cursor-pointer",
+              !isDisabled && !isReadOnly && "cursor-pointer",
             )}
           >
             {label && (

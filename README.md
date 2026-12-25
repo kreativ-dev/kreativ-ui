@@ -74,13 +74,8 @@ Scanning Kreativ UI into your own build avoids this entirely — one Tailwind bu
 ## Quick start
 
 ```tsx
-import {
-  Button,
-  Card,
-  Input,
-  Stack,
-  KreativUIProvider,
-} from "@splenddev/kreativ-ui";
+import { Button, Card, Input, Stack } from "@splenddev/kreativ-ui/components";
+import { KreativUIProvider } from "@splenddev/kreativ-ui";
 
 export default function App() {
   return (
@@ -168,15 +163,16 @@ Everything flows through one layered theme: primitive tokens → semantic tokens
 ```tsx
 import { KreativUIProvider } from "@splenddev/kreativ-ui";
 import { defineSemanticToken } from "@splenddev/kreativ-core";
+import { extendTheme } from "@splenddev/kreativ-ui/core";
 
-const theme = {
+const theme = extendTheme({
   tokens: {
     colors: { brand: { 500: "#7c3aed" } },
   },
   semanticTokens: {
     colors: { brand: defineSemanticToken("{colors.brand.500}") },
   },
-};
+});
 
 export function App() {
   return <KreativUIProvider theme={theme}>...</KreativUIProvider>;
@@ -184,6 +180,75 @@ export function App() {
 ```
 
 You can customize tokens, semantic tokens, typography, recipes, size scales, intensity, and metadata. The theme API itself lives in Kreativ Core, so see its docs for the details.
+
+### Class merging (`cn`)
+
+Kreativ UI provides `cn()` for combining Tailwind classes with conflict resolution powered by `tailwind-merge`. It understands Kreativ UI's default design tokens, including custom utility groups such as typography, spacing, colors, radii, and animations.
+
+```tsx
+import { cn } from "@splenddev/kreativ-ui/utils";
+
+<div className={cn("text-kui-md text-kui-text", "p-kui-4")} />;
+```
+
+When conflicting utilities are provided, the last applicable class wins:
+
+```tsx
+cn("p-kui-4 p-kui-8"); // "p-kui-8"
+cn("text-kui-md text-kui-lg"); // "text-kui-lg"
+cn("text-kui-text text-kui-brand"); // "text-kui-brand"
+```
+
+#### Extended themes
+
+If your application extends Kreativ UI's default tokens with custom utility names, use `useKuiCn()` instead. It creates a theme-aware class merger using the resolved tokens from the nearest `KreativUIProvider`.
+
+```tsx
+import { KreativUIProvider } from "@splenddev/kreativ-ui";
+import { useKuiCn } from "@splenddev/kreativ-ui/hooks";
+import { extendTheme } from "@splenddev/kreativ-ui/core";
+
+const theme = extendTheme({
+  tokens: {
+    fontSizes: {
+      display: {
+        value: "...",
+      },
+    },
+  },
+});
+
+function Heading() {
+  const cn = useKuiCn();
+
+  return (
+    <h1 className={cn("text-kui-display text-kui-text")}>
+      Custom display heading
+    </h1>
+  );
+}
+
+export function App() {
+  return (
+    <KreativUIProvider theme={theme}>
+      <Heading />
+    </KreativUIProvider>
+  );
+}
+```
+
+`useKuiCn()` automatically recognizes utility names introduced by the extended theme, so you don't need to manually configure `tailwind-merge`.
+
+**Which should you use?**
+
+| API          | Purpose                                          |
+| ------------ | ------------------------------------------------ |
+| `cn()`       | Default Kreativ UI theme utilities               |
+| `useKuiCn()` | Default and application-extended theme utilities |
+
+`cn()` is a standalone utility and doesn't require a provider. `useKuiCn()` must be called inside a `KreativUIProvider` and follows the nearest provider's resolved theme.
+
+Both APIs share the same conflict-resolution configuration.
 
 ### Color modes
 

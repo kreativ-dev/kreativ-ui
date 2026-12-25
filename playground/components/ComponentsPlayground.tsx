@@ -35,6 +35,9 @@ import { ResizableDemo } from "./ResizableDemo";
 import { ShapeDemo } from "./ShapeDemo";
 import { LightBoxDemo } from "./LightboxDemo";
 import { GuidedTourDemo } from "./GuidedTourDemo";
+import { FeedbackDemo } from "./FeedbackDemo";
+import { LoaderDemo } from "./LoaderDemo";
+import { AsyncViewDemo } from "./AsyncViewDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -125,6 +128,21 @@ const SECTIONS = [
     key: "lightbox",
     label: "Light Box",
     render: () => <LightBoxDemo />,
+  },
+  {
+    key: "feedback",
+    label: "Feedback",
+    render: () => <FeedbackDemo />,
+  },
+  {
+    key: "loader",
+    label: "Loader",
+    render: () => <LoaderDemo />,
+  },
+  {
+    key: "async-view",
+    label: "Async view",
+    render: () => <AsyncViewDemo />,
   },
   {
     key: "guided-tour",

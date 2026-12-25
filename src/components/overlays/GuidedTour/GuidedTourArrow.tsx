@@ -11,7 +11,7 @@ export type GuidedTourArrowProps = HTMLAttributes<HTMLDivElement>;
 
 export const GuidedTourArrow = createComponent<
   GuidedTourArrowProps,
-  Omit<HTMLDivElement, "children">
+  HTMLDivElement
 >({
   displayName: "GuidedTour.Arrow",
   __kui: { role: "display", groupSlot: "GuidedTour" },
@@ -23,7 +23,7 @@ export const GuidedTourArrow = createComponent<
     return (
       <div
         {...rest}
-        ref={composeRefs<Omit<HTMLDivElement, "children">>(ref, arrowRef)}
+        ref={composeRefs<HTMLDivElement>(ref, arrowRef)}
         data-part="arrow"
         data-side={arrowSide}
         data-hide={hideArrow ? "" : undefined}

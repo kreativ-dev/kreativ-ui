@@ -1,4 +1,4 @@
-export * from "./cn";
+export { cn } from "./cn";
 export * from "./color";
 export { resolveColor } from "./resolveColor";
 export { resolveRadius } from "./resolveRadius";

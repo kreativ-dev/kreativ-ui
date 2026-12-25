@@ -43,16 +43,5 @@ export {
 } from "./DialogProvider";
 export { DialogStack } from "./DialogStack";
 
-export {
-  dialogRecipes,
-  dialogOverlayRecipe,
-  dialogContentRecipe,
-  dialogTitleRecipe,
-  dialogDescriptionRecipe,
-  dialogFooterRecipe,
-  dialogCloseRecipe,
-  dialogStepIndicatorRecipe,
-  dialogStepDotRecipe,
-} from "./Dialog.recipe";
 export type { DialogSize, DialogPlacement } from "./Dialog.types";
 export { DIALOG_SIZES } from "./Dialog.types";

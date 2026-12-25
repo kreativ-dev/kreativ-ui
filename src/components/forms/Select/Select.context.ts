@@ -41,5 +41,6 @@ export function useSelectContext(componentName: string) {
 
 export const SelectGroupContext = createContext<{
   labelId: string;
+  disabled: boolean;
   setHasLabel: (id: string) => void;
 } | null>(null);
