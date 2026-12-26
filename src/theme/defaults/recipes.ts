@@ -13,14 +13,7 @@ import { RecipeCollection } from "@splenddev/kreativ-core";
 import { boxRecipe } from "./recipes/box";
 import { buttonRecipe } from "./recipes/button";
 import { buttonGroupRecipe } from "./recipes/buttonGroup";
-import {
-  cardBodyRecipe,
-  cardFooterRecipe,
-  cardHeaderRecipe,
-  cardMediaRecipe,
-  cardOverlayRecipe,
-  cardRecipe,
-} from "./recipes/card";
+import { cardRecipes } from "./recipes/card";
 import { checkboxRecipe } from "./recipes/checkbox";
 import { containerRecipe } from "./recipes/container";
 import { flexRecipe } from "./recipes/flex";
@@ -29,19 +22,8 @@ import { gridRecipe } from "./recipes/grid";
 import { inputRecipe } from "./recipes/input";
 import { linkRecipe } from "./recipes/link";
 import { markdownEditorRecipe } from "./recipes/markdownEditor";
-import {
-  numberStepperRecipe,
-  numberStepperButtonRecipe,
-  numberStepperButtonsRecipe,
-} from "./recipes/numberStepper";
-import {
-  repeaterRemoveRecipe,
-  repeaterMoveUpRecipe,
-  repeaterMoveDownRecipe,
-  repeaterAddRecipe,
-  repeaterItemRecipe,
-  repeaterItemsRecipe,
-} from "./recipes/repeater";
+import { numberStepperRecipes } from "./recipes/numberStepper";
+import { repeaterRecipes } from "./recipes/repeater";
 import { scrollAreaRecipe } from "./recipes/scrollArea";
 import { switchRecipe } from "./recipes/switch";
 import { textareaRecipe } from "./recipes/textarea";
@@ -49,6 +31,7 @@ import { guidedTourRecipes } from "@/components/overlays/GuidedTour/GuidedTour.r
 import { feedbackRecipes } from "@/components/feedback/Feedback/Feedback.recipe";
 import { loaderRecipes } from "@/components/feedback/Loader/Loader.recipe";
 import { dialogRecipes } from "@/components/overlays/Dialog/Dialog.recipe";
+import { statRecipes } from "@/components/data-display/Stat/Stat.recipe";
 
 export const defaultRecipes = {
   Box: boxRecipe,
@@ -65,23 +48,11 @@ export const defaultRecipes = {
   Link: linkRecipe,
   Text: textRecipe,
   Heading: headingRecipe,
-  RepeaterRemove: repeaterRemoveRecipe,
-  RepeaterMoveUp: repeaterMoveUpRecipe,
-  RepeaterMoveDown: repeaterMoveDownRecipe,
-  RepeaterAdd: repeaterAddRecipe,
-  RepeaterItem: repeaterItemRecipe,
-  RepeaterItems: repeaterItemsRecipe,
-  NumberStepper: numberStepperRecipe,
-  NumberStepperButton: numberStepperButtonRecipe,
-  NumberStepperButtons: numberStepperButtonsRecipe,
-  CardBody: cardBodyRecipe,
-  CardFooter: cardFooterRecipe,
-  CardHeader: cardHeaderRecipe,
-  CardMedia: cardMediaRecipe,
-  CardOverlay: cardOverlayRecipe,
-  Card: cardRecipe,
   ScrollArea: scrollAreaRecipe,
   Grid: gridRecipe,
+  ...numberStepperRecipes,
+  ...cardRecipes,
+  ...repeaterRecipes,
   ...toastRecipes,
   ...tooltipRecipes,
   ...confirmRecipes,
@@ -95,4 +66,5 @@ export const defaultRecipes = {
   ...guidedTourRecipes,
   ...feedbackRecipes,
   ...loaderRecipes,
+  ...statRecipes,
 } satisfies RecipeCollection;

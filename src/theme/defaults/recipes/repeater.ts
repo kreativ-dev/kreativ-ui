@@ -103,3 +103,16 @@ export const repeaterItemsRecipe = defineRecipe({
 export const repeaterActionsRecipe = defineRecipe({
   base: ["flex items-center gap-0.5", "shrink-0"].join(" "),
 });
+
+export const repeaterRecipes = {
+  RepeaterRemove: repeaterRemoveRecipe,
+  RepeaterMoveUp: repeaterMoveUpRecipe,
+  RepeaterMoveDown: repeaterMoveDownRecipe,
+  RepeaterAdd: repeaterAddRecipe,
+  RepeaterItem: repeaterItemRecipe,
+  RepeaterItemHeader: repeaterItemHeaderRecipe,
+  RepeaterItemLabel: repeaterItemLabelRecipe,
+  RepeaterItemContent: repeaterItemContentRecipe,
+  RepeaterItems: repeaterItemsRecipe,
+  RepeaterActions: repeaterActionsRecipe,
+};

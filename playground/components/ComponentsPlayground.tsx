@@ -38,6 +38,7 @@ import { GuidedTourDemo } from "./GuidedTourDemo";
 import { FeedbackDemo } from "./FeedbackDemo";
 import { LoaderDemo } from "./LoaderDemo";
 import { AsyncViewDemo } from "./AsyncViewDemo";
+import { StatDemo } from "./StatDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -148,6 +149,11 @@ const SECTIONS = [
     key: "guided-tour",
     label: "Guided Tour",
     render: () => <GuidedTourDemo />,
+  },
+  {
+    key: "stat",
+    label: "Stat",
+    render: () => <StatDemo />,
   },
 ] as const;
 

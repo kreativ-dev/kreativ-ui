@@ -29,7 +29,7 @@ export function polygonVertices(points: number): Point[] {
  * Star vertices, alternating outer/inner, clockwise from the top.
  * Returns 2 * points vertices (outer, inner, outer, inner, ...).
  * Each vertex is tagged so cornerRadius logic can treat outer/inner
- * corners differently in the future if needed.
+ * corners differently.
  */
 export type StarVertex = Point & { kind: "outer" | "inner" };
 
@@ -60,20 +60,74 @@ function round(n: number): number {
   return Math.round(n * 1000) / 1000;
 }
 
-export type CornerRadiusInput = number | number[] | undefined;
+/**
+ * `{ outer, inner }` lets a star's tip points and its inner notches carry
+ * independent, explicitly-authored radii — the outer/inner split already
+ * tagged on each StarVertex (see `kind` below). This is deliberately a
+ * named, declarative knob rather than an automatic angle-based softening:
+ * Kreativ Forge keyframes component props by name (e.g. `video.controlled`
+ * fields), so the rendered effect of a given value must stay the same
+ * every time it is set — not silently reinterpreted per-vertex from
+ * invisible angle math, which would make `cornerRadius` impossible to
+ * keyframe predictably across frames.
+ */
+export type OuterInnerRadius = { outer: number; inner: number };
+
+export type CornerRadiusInput =
+  | number
+  | number[]
+  | OuterInnerRadius
+  | undefined;
+
+function isOuterInnerRadius(
+  cornerRadius: CornerRadiusInput,
+): cornerRadius is OuterInnerRadius {
+  return (
+    typeof cornerRadius === "object" &&
+    cornerRadius != null &&
+    !Array.isArray(cornerRadius)
+  );
+}
 
 function radiusForVertex(
   cornerRadius: CornerRadiusInput,
   index: number,
+  kind?: "outer" | "inner",
 ): number {
   if (cornerRadius == null) return 0;
   if (typeof cornerRadius === "number") return Math.max(0, cornerRadius);
+  if (isOuterInnerRadius(cornerRadius)) {
+    const v = kind === "inner" ? cornerRadius.inner : cornerRadius.outer;
+    return Math.max(0, v ?? 0);
+  }
   const v = cornerRadius[index];
   return v != null ? Math.max(0, v) : 0;
 }
 
 function dist(a: Point, b: Point): number {
   return Math.hypot(b.x - a.x, b.y - a.y);
+}
+
+/**
+ * Interior angle at `curr` (radians, in (0, PI)) formed by the two edges
+ * curr→prev and curr→next. Needed because the SVG arc that is tangent to
+ * both edges at a fixed cutback distance does NOT have that cutback
+ * distance as its radius unless the angle happens to be 90°: the true
+ * relationship is `tangentLength = radius / tan(angle / 2)`.
+ */
+function interiorAngle(prev: Point, curr: Point, next: Point): number {
+  const v1x = prev.x - curr.x;
+  const v1y = prev.y - curr.y;
+  const v2x = next.x - curr.x;
+  const v2y = next.y - curr.y;
+  const len1 = Math.hypot(v1x, v1y);
+  const len2 = Math.hypot(v2x, v2y);
+  if (len1 === 0 || len2 === 0) return Math.PI;
+  const cos = Math.max(
+    -1,
+    Math.min(1, (v1x * v2x + v1y * v2y) / (len1 * len2)),
+  );
+  return Math.acos(cos);
 }
 
 /** Point at distance `d` from `from`, moving toward `to`. */
@@ -99,7 +153,7 @@ function moveToward(from: Point, to: Point, d: number): Point {
  * px radius should look the same regardless of the shape's box size).
  */
 export function toRoundedPath(
-  vertices: Point[],
+  vertices: Array<Point | StarVertex>,
   cornerRadius: CornerRadiusInput,
   radiusScale: {
     toPercentX: (px: number) => number;
@@ -111,13 +165,15 @@ export function toRoundedPath(
 
   const commands: string[] = [];
   const cutbackPairs: [Point, Point][] = [];
+  const arcRadii: number[] = [];
 
   for (let i = 0; i < n; i++) {
     const prev = vertices[(i - 1 + n) % n];
     const curr = vertices[i];
     const next = vertices[(i + 1) % n];
+    const kind = "kind" in curr ? curr.kind : undefined;
 
-    const rawRadiusPx = radiusForVertex(cornerRadius, i);
+    const rawRadiusPx = radiusForVertex(cornerRadius, i, kind);
     const rPercent = Math.min(
       radiusScale.toPercentX(rawRadiusPx),
       radiusScale.toPercentY(rawRadiusPx),
@@ -125,14 +181,22 @@ export function toRoundedPath(
 
     const edgeInLen = dist(prev, curr);
     const edgeOutLen = dist(curr, next);
+
+    const angle = interiorAngle(prev, curr, next);
+    const halfTan = Math.max(Math.tan(angle / 2), 1e-6);
+    const idealTangent = rPercent / halfTan;
     const clamped = Math.max(
       0,
-      Math.min(rPercent, edgeInLen / 2, edgeOutLen / 2),
+      Math.min(idealTangent, edgeInLen / 2, edgeOutLen / 2),
     );
 
     const cutIn = moveToward(curr, prev, clamped);
     const cutOut = moveToward(curr, next, clamped);
+
+    const arcRadius = clamped > 0 ? clamped * halfTan : 0;
+
     cutbackPairs.push([cutIn, cutOut]);
+    arcRadii.push(arcRadius);
   }
 
   const start = cutbackPairs[0][0];
@@ -142,7 +206,7 @@ export function toRoundedPath(
     const [cutIn, cutOut] = cutbackPairs[i];
     const nextCutIn = cutbackPairs[(i + 1) % n][0];
     const curr = vertices[i];
-    const r = dist(curr, cutIn);
+    const r = arcRadii[i];
 
     if (i > 0) {
       commands.push(`L ${round(cutIn.x)} ${round(cutIn.y)}`);
@@ -192,5 +256,8 @@ export function roundedStarPath(
 export function hasCornerRadius(cornerRadius: CornerRadiusInput): boolean {
   if (cornerRadius == null) return false;
   if (typeof cornerRadius === "number") return cornerRadius > 0;
+  if (isOuterInnerRadius(cornerRadius)) {
+    return cornerRadius.outer > 0 || cornerRadius.inner > 0;
+  }
   return cornerRadius.some((r) => r > 0);
 }

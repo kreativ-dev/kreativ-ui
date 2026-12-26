@@ -24,3 +24,9 @@ export const numberStepperButtonsRecipe = defineRecipe({
 export const numberStepperButtonRecipe = defineRecipe({
   base: "kui-number-stepper__button",
 });
+
+export const numberStepperRecipes = {
+  NumberStepper: numberStepperRecipe,
+  NumberStepperButtons: numberStepperButtonsRecipe,
+  NumberStepperButton: numberStepperButtonRecipe,
+};

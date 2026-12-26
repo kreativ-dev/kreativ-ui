@@ -96,3 +96,13 @@ export const cardMediaImageRecipe = defineRecipe({
 export const cardOverlayRecipe = defineRecipe({
   base: "absolute inset-0",
 });
+
+export const cardRecipes = {
+  Card: cardRecipe,
+  CardHeader: cardHeaderRecipe,
+  CardBody: cardBodyRecipe,
+  CardFooter: cardFooterRecipe,
+  CardMedia: cardMediaRecipe,
+  CardMediaImage: cardMediaImageRecipe,
+  CardOverlay: cardOverlayRecipe,
+};
