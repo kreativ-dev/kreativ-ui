@@ -1,6 +1,6 @@
 //
 
-import type { ShapeGeometry, ShapeInput, ShapeProps } from "./types";
+import type { ShapeGeometry, ShapeInput, ShapeProps } from "./Shape.types";
 
 /** Default vertex counts for polygon-family presets. */
 const POLYGON_POINTS: Record<string, number> = {

@@ -248,7 +248,11 @@ export function ShapeDemo() {
       <Shape
         // id="shape-preview"
         shape={shapeProp}
-        cornerRadius={cornerRadius}
+        cornerRadius={
+          mode === "star"
+            ? { inner: cornerRadius, outer: cornerRadius }
+            : cornerRadius
+        }
         {...starOverrides}
         {...sizeProps}
         bg={bg}

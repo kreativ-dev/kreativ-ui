@@ -7,4 +7,4 @@ export type {
   GeneratedShapePreset,
   AuthoredShapePreset,
   CornerRadius,
-} from "./types";
+} from "./Shape.types";

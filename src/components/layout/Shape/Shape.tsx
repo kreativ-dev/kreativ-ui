@@ -15,7 +15,7 @@ import {
   roundedStarPath,
   hasCornerRadius,
 } from "./geometry";
-import type { ShapeProps } from "./types";
+import type { ShapeProps } from "./Shape.types";
 import { createComponent } from "@splenddev/kreativ-core";
 import { resolveColorToken } from "@/utils/resolveColorToken";
 
@@ -75,16 +75,6 @@ function useStableId(prefix: string): string {
   }
   return ref.current;
 }
-
-// ---------------------------------------------------------------------------
-// SvgTierShape — shared renderer for the SVG tier (authored paths, custom
-// clip-path strings, and rounded polygon/star). Uses a real <svg><clipPath>
-// for children clipping (no foreignObject) plus a plain DOM overlay div
-// positioned over the SVG to actually host `children` — the SVG only draws
-// fill/stroke, the DOM div (clipped via CSS clip-path referencing the SVG's
-// path data as a polygon-equivalent) hosts real React children so event
-// handling / accessibility trees behave normally.
-// ---------------------------------------------------------------------------
 
 /**
  * Props for the internal SVG-tier renderer. Not part of the public API — consumers pass
@@ -159,12 +149,6 @@ const SvgTierShape = forwardRef<HTMLDivElement, SvgTierShapeProps>(
       ? { transform: `rotate(${rotateDeg}deg)` }
       : {};
 
-    // For the DOM children-overlay: prefer an SVG clipPath reference
-    // (`url(#id)`) so authored paths / rounded paths clip real DOM content
-    // identically to how the SVG graphic renders — this is the one place a
-    // CSS `clip-path: url(...)` pointing at an SVG resource is used rather
-    // than a clip-path: polygon() string, since polygon() can't express
-    // curves or arcs.
     const domClipPath = rawClipPath ?? `url(#${clipId})`;
 
     return (
@@ -289,7 +273,7 @@ function mergeRefs<T>(
  *
  * @example
  * ```tsx
- * // A circular avatar frame with a themed border
+ *
  * <Shape shape="circle" size={64} bg="surface" border="2px solid" borderColor="brand">
  *   <img src={avatar} alt="" />
  * </Shape>
@@ -297,13 +281,21 @@ function mergeRefs<T>(
  *
  * @example
  * ```tsx
- * // A five-point star with softened tips
+ *
  * <Shape shape="star" points={5} cornerRadius={4} bg="{colors.amber.400}" aria-label="Favourite" />
  * ```
  */
 export const Shape = createComponent<ShapeProps, HTMLDivElement>({
   displayName: "Shape",
-  __kui: { role: "layout", skeleton: "rect" },
+  __kui: {
+    role: "layout",
+    skeleton: "rect",
+    video: {
+      id: "shape",
+      safe: true,
+      acceptsChildren: true,
+    },
+  },
   render: (
     {
       shape,
@@ -353,7 +345,6 @@ export const Shape = createComponent<ShapeProps, HTMLDivElement>({
       ...style,
     };
 
-    // ---- Tier 1: ellipse/circle — native border-radius, native border -------
     if (geometry.type === "ellipse") {
       return (
         <div
@@ -377,7 +368,6 @@ export const Shape = createComponent<ShapeProps, HTMLDivElement>({
       );
     }
 
-    // ---- Tier 3a: authored path / custom clip-path — always SVG tier --------
     if (geometry.type === "path" || geometry.type === "custom") {
       const d = geometry.type === "path" ? geometry.d : undefined;
       const clipPathValue =
@@ -404,7 +394,6 @@ export const Shape = createComponent<ShapeProps, HTMLDivElement>({
       );
     }
 
-    // ---- Polygon / star: cornerRadius set -> SVG tier; else -> clip-path tier
     const roundEnabled = hasCornerRadius(geometry.cornerRadius);
 
     if (roundEnabled) {
@@ -443,7 +432,6 @@ export const Shape = createComponent<ShapeProps, HTMLDivElement>({
       );
     }
 
-    // ---- Tier 2: clip-path polygon/star, straight corners -------------------
     const vertices =
       geometry.type === "polygon"
         ? polygonVertices(geometry.points)
@@ -478,10 +466,6 @@ export const Shape = createComponent<ShapeProps, HTMLDivElement>({
       );
     }
 
-    // Two-layer border technique: outer layer = borderColor fill at full box,
-    // same clip-path; inner layer inset by borderWidth, same clip-path, holds
-    // the real background/children. The ring of outer-layer color visible
-    // around the inset inner layer reads as the stroke.
     const borderWidthPx = parseBorderWidth(border!);
 
     return (

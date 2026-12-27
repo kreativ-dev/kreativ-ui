@@ -32,6 +32,7 @@ import { feedbackRecipes } from "@/components/feedback/Feedback/Feedback.recipe"
 import { loaderRecipes } from "@/components/feedback/Loader/Loader.recipe";
 import { dialogRecipes } from "@/components/overlays/Dialog/Dialog.recipe";
 import { statRecipes } from "@/components/data-display/Stat/Stat.recipe";
+import { segmentedControlsRecipes } from "@/components/action/SegmentedControls/SegmentedControls.recipe";
 
 export const defaultRecipes = {
   Box: boxRecipe,
@@ -67,4 +68,5 @@ export const defaultRecipes = {
   ...feedbackRecipes,
   ...loaderRecipes,
   ...statRecipes,
+  ...segmentedControlsRecipes,
 } satisfies RecipeCollection;

@@ -97,6 +97,8 @@ function radiusForVertex(
   if (cornerRadius == null) return 0;
   if (typeof cornerRadius === "number") return Math.max(0, cornerRadius);
   if (isOuterInnerRadius(cornerRadius)) {
+    // Only meaningful for star vertices; if no kind is given (e.g. a plain
+    // polygon was somehow passed this shape), fall back to `outer`.
     const v = kind === "inner" ? cornerRadius.inner : cornerRadius.outer;
     return Math.max(0, v ?? 0);
   }
@@ -182,6 +184,18 @@ export function toRoundedPath(
     const edgeInLen = dist(prev, curr);
     const edgeOutLen = dist(curr, next);
 
+    // `rPercent` is the radius the caller actually asked for. The tangent
+    // length (how far back along each edge the arc's start/end points sit)
+    // for a circle of that radius is `radius / tan(angle / 2)` — the
+    // inverse of the relationship used below. We must clamp the TANGENT
+    // LENGTH against the available edge length, not the radius itself:
+    // clamping the radius directly still let a wide inner-vertex angle
+    // demand a tangent length far longer than the edge, so the arc
+    // overshot past the neighboring vertex and the path self-intersected
+    // (the pinched/bulging look on the star). tan(angle/2) -> 0 at a sharp
+    // spike, sending the ideal tangent length toward infinity, so an
+    // epsilon floor keeps that division finite before clamping it down to
+    // size anyway.
     const angle = interiorAngle(prev, curr, next);
     const halfTan = Math.max(Math.tan(angle / 2), 1e-6);
     const idealTangent = rPercent / halfTan;
@@ -193,6 +207,10 @@ export function toRoundedPath(
     const cutIn = moveToward(curr, prev, clamped);
     const cutOut = moveToward(curr, next, clamped);
 
+    // Recover the radius actually achieved after clamping the tangent
+    // length — if clamped < idealTangent (edge was too short), the
+    // resulting radius shrinks below what was asked for, which is the
+    // correct, safe behavior (never overshoot past a neighbor).
     const arcRadius = clamped > 0 ? clamped * halfTan : 0;
 
     cutbackPairs.push([cutIn, cutOut]);

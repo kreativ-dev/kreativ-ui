@@ -1,7 +1,7 @@
 import type { BaseColor } from "@splenddev/kreativ-core";
 import type { ReactNode, CSSProperties } from "react";
 /** cornerRadius: single number (uniform) or per-vertex array. Polygon/star only. */
-export type CornerRadius = number | number[];
+export type CornerRadius = number | number[] | { outer: number; inner: number };
 
 /**
  * The underlying geometry description. Semantic preset names on the public

@@ -39,6 +39,7 @@ import { FeedbackDemo } from "./FeedbackDemo";
 import { LoaderDemo } from "./LoaderDemo";
 import { AsyncViewDemo } from "./AsyncViewDemo";
 import { StatDemo } from "./StatDemo";
+import { SegmentedControlsDemo } from "./SegmentedControlsDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -64,6 +65,11 @@ const SECTIONS = [
     render: () => <ThemeToggleDemo />,
   },
   { key: "button", label: "Button", render: () => <ButtonPlayground /> },
+  {
+    key: "segmented-controls",
+    label: "Segmented Controls",
+    render: () => <SegmentedControlsDemo />,
+  },
   {
     key: "button-group",
     label: "Button Group",
