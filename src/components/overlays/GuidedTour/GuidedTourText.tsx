@@ -32,7 +32,8 @@ export const GuidedTourTitle = createComponent<
         {...props}
         ref={ref}
         data-part="title"
-        className={useGuidedTourRecipe("GuidedTourTitle", className)}
+        className="w-2xl"
+        // className={useGuidedTourRecipe("GuidedTourTitle", className)}
       >
         {activeStep.title}
       </h2>

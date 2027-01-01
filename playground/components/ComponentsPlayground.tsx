@@ -40,6 +40,8 @@ import { LoaderDemo } from "./LoaderDemo";
 import { AsyncViewDemo } from "./AsyncViewDemo";
 import { StatDemo } from "./StatDemo";
 import { SegmentedControlsDemo } from "./SegmentedControlsDemo";
+import { BreakpointGateDemo } from "./BreakpointGateDemo";
+import { OverflowGroupDemo } from "./OverflowGroupDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -84,6 +86,16 @@ const SECTIONS = [
   { key: "combobox", label: "Combobox", render: () => <ComboboxDemo /> },
   { key: "toast", label: "Toast", render: () => <ToastDemo /> },
   { key: "tooltip", label: "Tooltip", render: () => <TooltipDemo /> },
+  {
+    key: "breakpoing-gate",
+    label: "Breakpoint Gate",
+    render: () => <BreakpointGateDemo />,
+  },
+  {
+    key: "overflow-group",
+    label: "Overflow Group",
+    render: () => <OverflowGroupDemo />,
+  },
   { key: "menu", label: "Menu", render: () => <MenuDemo /> },
   { key: "confirm", label: "Confirm", render: () => <ConfirmDemo /> },
   {

@@ -222,6 +222,7 @@ export const defaultTokens = {
     "state-warning": defineToken("kui-state-warning 500ms ease-out 2 500ms"),
   },
   breakpoints: {
+    base: defineToken("0px"),
     sm: defineToken("640px"),
     md: defineToken("768px"),
     lg: defineToken("1024px"),

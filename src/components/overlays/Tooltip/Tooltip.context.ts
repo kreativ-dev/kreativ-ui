@@ -40,3 +40,11 @@ export interface TooltipProviderValue {
 }
 export const TooltipProviderContext =
   React.createContext<TooltipProviderValue | null>(null);
+
+export interface TooltipNestingContextValue {
+  /** Called by a descendant Tooltip.Root whenever ITS open state changes. */
+  notifyDescendantOpenChange: (isDescendantOpen: boolean) => void;
+}
+
+export const TooltipNestingContext =
+  React.createContext<TooltipNestingContextValue | null>(null);

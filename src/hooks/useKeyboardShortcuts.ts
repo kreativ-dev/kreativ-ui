@@ -2,37 +2,59 @@ import { useEffect, useRef } from "react";
 
 type ShortcutHandler = (event: KeyboardEvent) => void;
 
+interface KeyboardShortcutOptions {
+  shouldHandle?: (event: KeyboardEvent) => boolean;
+}
+
 export function useKeyboardShortcuts(
   enabled: boolean,
   shortcuts: Record<string, ShortcutHandler>,
-  deps: any[] = [],
+  deps: unknown[] = [],
+  options: KeyboardShortcutOptions = {},
 ) {
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLElement | null>(null);
+
+  const shortcutsRef = useRef(shortcuts);
+  const shouldHandleRef = useRef(options.shouldHandle);
+
+  shortcutsRef.current = shortcuts;
+  shouldHandleRef.current = options.shouldHandle;
 
   useEffect(() => {
     if (!enabled) return;
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isCtrlOrMeta = e.ctrlKey || e.metaKey;
-      const key = e.key.toLowerCase();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const isCtrlOrMeta = event.ctrlKey || event.metaKey;
+      const key = event.key.toLowerCase();
 
       let keyStr = "";
+
       if (isCtrlOrMeta) keyStr += "ctrl+";
-      if (e.shiftKey) keyStr += "shift+";
+      if (event.shiftKey) keyStr += "shift+";
+
       keyStr += key;
 
-      const handler = shortcuts[keyStr];
-      if (handler) {
-        e.preventDefault();
-        handler(e);
+      const handler = shortcutsRef.current[keyStr];
+
+      if (!handler) return;
+
+      if (shouldHandleRef.current?.(event) === false) {
+        return;
       }
+
+      event.preventDefault();
+      handler(event);
     };
 
-    const input = ref.current;
-    if (input) {
-      input.addEventListener("keydown", handleKeyDown);
-      return () => input.removeEventListener("keydown", handleKeyDown);
-    }
+    const element = ref.current;
+
+    if (!element) return;
+
+    element.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      element.removeEventListener("keydown", handleKeyDown);
+    };
   }, [enabled, ...deps]);
 
   return ref;

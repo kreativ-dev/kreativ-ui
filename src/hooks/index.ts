@@ -4,7 +4,6 @@ export * from "./useStatusTransition";
 export * from "./useClearableField";
 export {
   getSizes,
-  useBreakpoint,
   useColorMode,
   useControllableState,
   useMergedResponsiveStyles,
@@ -22,3 +21,5 @@ export { useTheme, useValidateChildren } from "@splenddev/kreativ-core";
 
 export * from "./useAsyncView";
 export { useKuiCn } from "./useKuiCn";
+
+export { useBreakpoint } from "./useBreakpoint";

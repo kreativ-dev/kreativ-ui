@@ -37,12 +37,12 @@ export const GuidedTourControls = createComponent<
   },
 });
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface GuidedTourButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
 }
-export type GuidedTourPreviousProps = ButtonProps;
-export type GuidedTourNextProps = ButtonProps;
-export type GuidedTourCloseProps = ButtonProps;
+export type GuidedTourPreviousProps = GuidedTourButtonProps;
+export type GuidedTourNextProps = GuidedTourButtonProps;
+export type GuidedTourCloseProps = GuidedTourButtonProps;
 
 /**
  * Goes to the previous step. Disabled on the first step and while the next target is being found.

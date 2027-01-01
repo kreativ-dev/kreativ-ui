@@ -132,14 +132,14 @@ export const LightBoxControls = createComponent<
   },
 });
 
-interface NavButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface LightBoxNavButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children?: ReactNode;
   placement?: ElementPlacement;
 }
 
-export type LightBoxPreviousProps = NavButtonProps;
-export type LightBoxNextProps = NavButtonProps;
-export type LightBoxCloseProps = NavButtonProps;
+export type LightBoxPreviousProps = LightBoxNavButtonProps;
+export type LightBoxNextProps = LightBoxNavButtonProps;
+export type LightBoxCloseProps = LightBoxNavButtonProps;
 
 /**
  * Shows the previous item.
@@ -167,7 +167,6 @@ export const LightBoxPrevious = createComponent<
   ) => {
     const { previous, canPrevious } = useLightBoxControls();
     const inheritedPlacement = useLightBoxControlsPlacement();
-
 
     const placement = placementProp ?? inheritedPlacement ?? "overlay";
 

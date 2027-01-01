@@ -28,6 +28,7 @@ import {
 import {
   TooltipContext,
   TooltipProviderContext,
+  TooltipNestingContext,
   useTooltipContext,
   type TooltipDelay,
 } from "./Tooltip.context";
@@ -86,10 +87,28 @@ function TooltipRoot({
   const id = React.useId();
   const provider = React.useContext(TooltipProviderContext);
 
+  // --- Nested-tooltip suppression ---------------------------------------
+  // Problem: hovering an inner tooltip'd element bubbles mouseenter up
+  // through an ancestor Tooltip's own reference node too, opening both at
+  // once, each positioned off its own trigger. Fix: nearest-ancestor
+  // suppression, auto-detected via context (no `parent` prop) — when a
+  // descendant Tooltip opens, this Root force-closes and can't reopen
+  // until the descendant closes.
+  const suppressedRef = React.useRef(false);
+  const parentNesting = React.useContext(TooltipNestingContext);
+
+  const requestOpenChange = React.useCallback(
+    (next: boolean) => {
+      if (next && suppressedRef.current) return; // can't reopen while a descendant is open
+      setOpen(next);
+    },
+    [setOpen],
+  );
+
   const { refs, floatingStyles, context, placement, middlewareData } =
     useFloating({
       open,
-      onOpenChange: setOpen,
+      onOpenChange: requestOpenChange,
       placement: placementProp,
       strategy: "fixed",
       middleware: [
@@ -106,6 +125,27 @@ function TooltipRoot({
       ],
       whileElementsMounted: autoUpdate,
     });
+
+  // Tell our ancestor Tooltip (if any) whenever OUR open state changes.
+  React.useEffect(() => {
+    parentNesting?.notifyDescendantOpenChange(open);
+    return () => parentNesting?.notifyDescendantOpenChange(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const nestingValue = React.useMemo(
+    () => ({
+      notifyDescendantOpenChange: (isDescendantOpen: boolean) => {
+        if (isDescendantOpen) {
+          suppressedRef.current = true;
+          requestOpenChange(false);
+        } else {
+          suppressedRef.current = false;
+        }
+      },
+    }),
+    [requestOpenChange],
+  );
 
   const group = useDelayGroup(context, { id });
   const hoverDelay = delay ?? (provider ? group.delay : DEFAULT_DELAY);
@@ -138,7 +178,11 @@ function TooltipRoot({
     arrow: { x: middlewareData.arrow?.x, y: middlewareData.arrow?.y },
   };
   return (
-    <TooltipContext.Provider value={value}>{children}</TooltipContext.Provider>
+    <TooltipNestingContext.Provider value={nestingValue}>
+      <TooltipContext.Provider value={value}>
+        {children}
+      </TooltipContext.Provider>
+    </TooltipNestingContext.Provider>
   );
 }
 

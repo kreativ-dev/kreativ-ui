@@ -1,4 +1,4 @@
-export { Select, type SelectProps } from "./Select";
+export { Select } from "./Select";
 
 export { SelectTrigger } from "./SelectTrigger";
 export { SelectContent } from "./SelectContent";
@@ -8,4 +8,4 @@ export { SelectGroup } from "./SelectGroup";
 export { SelectRoot } from "./SelectRoot";
 export { SelectLabel } from "./SelectLabel";
 
-export * from "./Select.types";
+export type * from "./Select.types";

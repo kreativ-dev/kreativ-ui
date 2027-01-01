@@ -68,7 +68,7 @@ const FeedbackRoot = createComponent<FeedbackRootProps, HTMLDivElement>({
       children,
       ...rest
     } = props;
-    // useValidateChildren("Feedback", children);
+    useValidateChildren("Feedback", children);
     const { theme } = useTheme();
     const [inner, setInner] = useState(defaultOpen);
     const controlled = openProp !== undefined;

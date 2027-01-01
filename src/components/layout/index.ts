@@ -8,3 +8,5 @@ export * from "./Box";
 export * from "./Table";
 export * from "./Resizable";
 export * from "./Shape";
+export * from "./BreakpointGate";
+export * from "./OverflowGroup";
