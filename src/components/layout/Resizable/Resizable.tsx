@@ -129,7 +129,6 @@ const ResizableRoot = createComponent<ResizableRootProps, HTMLDivElement>({
       onChange: onSizesChange,
     });
 
-    // Effective sizes: always valid, always totalling 100, remapped by id when panels change.
     const prevIdsRef = React.useRef<string[] | null>(null);
     const prevIds = prevIdsRef.current;
     const sameIds = prevIds === null || (prevIds.length === ids.length && prevIds.every((id, i) => id === ids[i]));
@@ -367,7 +366,6 @@ const ResizableHandle = createComponent<ResizableHandleProps, HTMLDivElement>({
           onPointerDown?.(e);
           if (e.defaultPrevented || disabled || e.button !== 0 || !right) return;
           e.preventDefault();
-          e.currentTarget.focus();
           e.currentTarget.setPointerCapture?.(e.pointerId);
           startPos.current = horizontal ? e.clientX : e.clientY;
           ctx.beginDrag(index);
