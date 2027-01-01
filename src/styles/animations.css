@@ -255,21 +255,36 @@
   }
 }
 
+/**
+ * Marquee support styles — merge into your global stylesheet.
+ *
+ * `kui-marquee` drives the horizontal scroll; `vertical` variant below
+ * covers the vertical axis translate since a single keyframe can't express
+ * both without reading a custom property mid-animation.
+ *
+ * Both translate by `--kui-marquee-distance` (an exact px value: one
+ * segment's measured size + its gap), NOT a `100%` percentage. `100%`
+ * resolves against the whole repeated track's length, not one segment, so
+ * it overshoots the real loop point and produces a visible jump/stutter at
+ * the seam — using the measured px distance is what makes the loop
+ * actually seamless/untraceable.
+ */
+
 @keyframes kui-marquee {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(calc(-100% - var(--kui-marquee-gap, 1rem)));
+    transform: translate3d(calc(-1 * var(--kui-marquee-distance, 0px)), 0, 0);
   }
 }
 
 @keyframes kui-marquee-vertical {
   from {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateY(calc(-100% - var(--kui-marquee-gap, 1rem)));
+    transform: translate3d(0, calc(-1 * var(--kui-marquee-distance, 0px)), 0);
   }
 }
 

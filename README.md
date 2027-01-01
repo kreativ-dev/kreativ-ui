@@ -37,22 +37,36 @@ export function App() {
 
 ## Tailwind setup
 
-Kreativ UI's components use Tailwind utility classes, including responsive (`md:`) and state (`hover:`, `focus:`) variants. The package ships a prebuilt `styles.css`, but **if your app also uses Tailwind**, don't rely on the prebuilt CSS alone — make sure your own Tailwind build also generates Kreativ UI's utilities, so everything comes from one correctly-ordered stylesheet.
+If your app doesn't use Tailwind, importing `styles.css` is all you need. If it does, follow the steps for your version.
 
 ### Tailwind v4
 
-Add an `@source` directive in your main CSS entry file (wherever you have `@import "tailwindcss"`):
+Add these to your main CSS file:
 
 ```css
 @import "tailwindcss";
+@import "@splenddev/kreativ-ui/theme.css";
 @source "../node_modules/@splenddev/kreativ-ui/dist";
 ```
 
-Adjust the relative path to match your project structure.
+- `theme.css` registers Kreativ UI's design tokens with your Tailwind build, so you can use classes like `bg-kui-surface`, `text-kui-text-muted` and `border-kui-border/80` in your own code.
+- `@source` makes your build generate the utilities used inside Kreativ UI's components. The path is relative to your CSS file, so adjust it to match your project.
+
+Keep importing `@splenddev/kreativ-ui/styles.css`, which provides the library's CSS variables, keyframes and base styles.
+
+The values behind these classes come from `KreativUIProvider` at runtime, so theme overrides and dark mode apply to your own classes too. Use them on elements inside the provider.
+
+If you add your own color tokens, register each one in your CSS:
+
+```css
+@theme inline {
+  --color-kui-accent: rgb(var(--kui-colors-accent));
+}
+```
 
 ### Tailwind v3
 
-Add Kreativ UI to your `content` array:
+`theme.css` requires Tailwind v4. On v3, add Kreativ UI to your `content` array:
 
 ```js
 // tailwind.config.js
@@ -65,11 +79,9 @@ export default {
 };
 ```
 
-### Why this matters
+### Why scan the package?
 
-If your app's Tailwind output and Kreativ UI's prebuilt `styles.css` are loaded as two separate stylesheets, utilities with equal CSS specificity resolve by **source order**, not by whether one is wrapped in a media query or pseudo-class. A plain `.inline-flex` from your app's stylesheet can end up ordered after — and therefore override — a responsive `md:hidden` or state variant shipped in Kreativ UI's CSS, even though the media query matches. This shows up as variants (`md:hidden`, `hover:*`, etc.) silently not applying, with `!` (`md:hidden!`) appearing to "fix" it by brute-forcing `!important`.
-
-Scanning Kreativ UI into your own build avoids this entirely — one Tailwind build, one correctly ordered stylesheet, no conflicts. You can then skip importing `@splenddev/kreativ-ui/styles.css` for utility classes; still import it if you rely on Kreativ UI's CSS custom properties, keyframes, or `[data-kui-*]` attribute-selector styles that aren't generated from your own usage.
+Loading your Tailwind output and Kreativ UI's prebuilt CSS as separate stylesheets can cause ordering conflicts: a plain utility such as `inline-flex` in one file may override a variant such as `md:hidden` in the other. Scanning Kreativ UI into your own build puts correctly ordered copies of those utilities in your stylesheet.
 
 ## Quick start
 

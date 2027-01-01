@@ -8,21 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode, CSSProperties } from "react";
 
 /**
- * Recipe for Marquee's outer wrapper.
- *
- * Register under `theme.recipes.Marquee` in your `defaultRecipes`
- * collection (or via `extendRecipe("Marquee", marqueeRecipe)`), following
- * the same flat per-component-key convention used by Input/Button. Marquee
- * has no compound parts, so one key is all it needs — no slot shape.
- *
- * `fade`'s variant classes are intentionally empty: the edge fade is a
- * `mask-image` gradient (see marquee.css), not a Tailwind utility, and is
- * applied via the `[data-fade]` attribute selector instead of a recipe
- * class. The `fade` variant still exists here so `resolveRecipe` doesn't
- * warn on an unknown key when the component passes it.
- */
-
-/**
  * Props for the {@link Marquee} component.
  */
 export interface MarqueeProps {
@@ -86,6 +71,23 @@ export interface MarqueeProps {
 function toCssLength(value: number | string | undefined): string | undefined {
   if (value === undefined) return undefined;
   return typeof value === "number" ? `${value}px` : value;
+}
+
+/**
+ * Best-effort px fallback for a non-numeric `gap` (e.g. `"1rem"`) when no
+ * live measurement is available yet. Assumes a 16px root font size for
+ * `rem`/`em` — close enough for the animation-distance calc, which only
+ * needs to avoid a visible seam, not pixel-perfect accuracy. Real root
+ * font-size is read live via `getComputedStyle` in the gap-measuring
+ * effect below, this is only the value used before that resolves.
+ */
+function parsePxFallback(cssLength: string): number {
+  const match = /^(-?\d*\.?\d+)(px|rem|em)?$/.exec(cssLength.trim());
+  if (!match) return 16;
+  const [, num, unit] = match;
+  const value = parseFloat(num);
+  if (unit === "rem" || unit === "em") return value * 16;
+  return value;
 }
 
 /**
@@ -153,11 +155,9 @@ export const Marquee = createComponent<MarqueeProps, HTMLDivElement>({
     const safeRepeat = Math.max(2, repeat);
     const gapValue = toCssLength(gap);
 
-    // One copy's worth of the track (the rest are duplicates for looping),
-    // measured so `speed` (px/sec) can be converted into a CSS animation
-    // duration. Re-measures on resize and when content/repeat/gap change.
     const segmentRef = useRef<HTMLDivElement>(null);
     const [segmentSize, setSegmentSize] = useState(0);
+    const [measuredGapPx, setMeasuredGapPx] = useState<number | null>(null);
 
     useEffect(() => {
       const el = segmentRef.current;
@@ -165,6 +165,10 @@ export const Marquee = createComponent<MarqueeProps, HTMLDivElement>({
 
       const measure = () => {
         setSegmentSize(vertical ? el.offsetHeight : el.offsetWidth);
+        const computed = getComputedStyle(el);
+        const resolvedGap = vertical ? computed.rowGap : computed.columnGap;
+        const parsed = parseFloat(resolvedGap);
+        setMeasuredGapPx(Number.isFinite(parsed) ? parsed : null);
       };
 
       measure();
@@ -177,10 +181,20 @@ export const Marquee = createComponent<MarqueeProps, HTMLDivElement>({
 
     const duration = segmentSize > 0 ? segmentSize / speed : 0;
 
+    const gapPx =
+      measuredGapPx ??
+      (typeof gap === "number"
+        ? gap
+        : gapValue
+          ? parsePxFallback(gapValue)
+          : 16);
+    const distance = segmentSize > 0 ? segmentSize + gapPx : 0;
+
     const style: CSSProperties = {
       ["--kui-marquee-gap" as string]: gapValue ?? "1rem",
       ["--kui-marquee-duration" as string]:
         duration > 0 ? `${duration}s` : "0s",
+      ["--kui-marquee-distance" as string]: `${distance}px`,
     };
 
     return (
