@@ -42,6 +42,7 @@ import { StatDemo } from "./StatDemo";
 import { SegmentedControlsDemo } from "./SegmentedControlsDemo";
 import { BreakpointGateDemo } from "./BreakpointGateDemo";
 import { OverflowGroupDemo } from "./OverflowGroupDemo";
+import { MarqueeDemo } from "./MarqueeDemo";
 
 const SECTIONS = [
   { key: "card", label: "Card", render: () => <CardPlayground /> },
@@ -172,6 +173,11 @@ const SECTIONS = [
     key: "stat",
     label: "Stat",
     render: () => <StatDemo />,
+  },
+  {
+    key: "marquee",
+    label: "Marquee",
+    render: () => <MarqueeDemo />,
   },
 ] as const;
 

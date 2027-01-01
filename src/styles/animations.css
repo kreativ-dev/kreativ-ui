@@ -231,7 +231,6 @@
   }
 }
 
-
 @keyframes kui-toast-enter {
   from {
     opacity: 0;
@@ -253,6 +252,52 @@
   to {
     opacity: 0;
     transform: translate3d(4px, 4px, 0) scale(0.99);
+  }
+}
+
+@keyframes kui-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-100% - var(--kui-marquee-gap, 1rem)));
+  }
+}
+
+@keyframes kui-marquee-vertical {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-100% - var(--kui-marquee-gap, 1rem)));
+  }
+}
+
+/* Edge fade mask, applied to the outer [data-kui-marquee] wrapper */
+[data-kui-marquee][data-fade] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+
+[data-kui-marquee][data-fade][data-vertical] {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 10%,
+    black 90%,
+    transparent
+  );
+}
+
+/* Respect reduced-motion preference: freeze the track instead of animating */
+@media (prefers-reduced-motion: reduce) {
+  [data-kui-marquee-track] {
+    animation: none !important;
   }
 }
 

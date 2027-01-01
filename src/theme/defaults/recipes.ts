@@ -33,6 +33,7 @@ import { loaderRecipes } from "@/components/feedback/Loader/Loader.recipe";
 import { dialogRecipes } from "@/components/overlays/Dialog/Dialog.recipe";
 import { statRecipes } from "@/components/data-display/Stat/Stat.recipe";
 import { segmentedControlsRecipes } from "@/components/action/SegmentedControls/SegmentedControls.recipe";
+import { marqueeRecipe } from "@/components/feedback/Marquee/Marquee.recipe";
 
 export const defaultRecipes = {
   Box: boxRecipe,
@@ -51,6 +52,7 @@ export const defaultRecipes = {
   Heading: headingRecipe,
   ScrollArea: scrollAreaRecipe,
   Grid: gridRecipe,
+  Marquee: marqueeRecipe,
   ...numberStepperRecipes,
   ...cardRecipes,
   ...repeaterRecipes,

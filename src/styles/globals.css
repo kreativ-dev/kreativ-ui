@@ -6,38 +6,51 @@
 
 @theme inline {
   /* Semantic colors */
-  --color-kui-brand: rgb(var(--kui-colors-brand));
-  --color-kui-brand-hover: rgb(var(--kui-colors-brand-hover));
-  --color-kui-brand-fg: rgb(var(--kui-colors-brand-fg));
+  --color-kui-brand: rgb(var(--kui-colors-brand) / <alpha-value>);
+  --color-kui-brand-hover: rgb(var(--kui-colors-brand-hover) / <alpha-value>);
+  --color-kui-brand-fg: rgb(var(--kui-colors-brand-fg) / <alpha-value>);
 
-  --color-kui-surface: rgb(var(--kui-colors-surface));
-  --color-kui-surface-raised: rgb(var(--kui-colors-surface-raised));
-  --color-kui-surface-sunken: rgb(var(--kui-colors-surface-sunken));
-  --color-kui-background: rgb(var(--kui-colors-background));
-  --color-kui-overlay: rgb(var(--kui-colors-overlay));
+  --color-kui-surface: rgb(var(--kui-colors-surface) / <alpha-value>);
+  --color-kui-surface-raised: rgb(
+    var(--kui-colors-surface-raised) / <alpha-value>
+  );
+  --color-kui-surface-sunken: rgb(
+    var(--kui-colors-surface-sunken) / <alpha-value>
+  );
+  --color-kui-background: rgb(var(--kui-colors-background) / <alpha-value>);
+  --color-kui-overlay: rgb(var(--kui-colors-overlay) / <alpha-value>);
 
-  --color-kui-border: rgb(var(--kui-colors-border));
+  --color-kui-border: rgb(var(--kui-colors-border) / <alpha-value>);
 
-  --color-kui-text: rgb(var(--kui-colors-text));
-  --color-kui-text-muted: rgb(var(--kui-colors-text-muted));
+  --color-kui-text: rgb(var(--kui-colors-text) / <alpha-value>);
+  --color-kui-text-muted: rgb(var(--kui-colors-text-muted) / <alpha-value>);
 
-  --color-kui-destructive: rgb(var(--kui-colors-destructive));
-  --color-kui-destructive-fg: rgb(var(--kui-colors-destructive-fg));
-  --color-kui-destructive-hover: rgb(var(--kui-colors-destructive-hover));
+  --color-kui-destructive: rgb(var(--kui-colors-destructive) / <alpha-value>);
+  --color-kui-destructive-fg: rgb(
+    var(--kui-colors-destructive-fg) / <alpha-value>
+  );
+  --color-kui-destructive-hover: rgb(
+    var(--kui-colors-destructive-hover) / <alpha-value>
+  );
 
-  --color-kui-success: rgb(var(--kui-colors-success));
-  --color-kui-success-fg: rgb(var(--kui-colors-success-fg));
-  --color-kui-success-hover: rgb(var(--kui-colors-success-hover));
+  --color-kui-success: rgb(var(--kui-colors-success) / <alpha-value>);
+  --color-kui-success-fg: rgb(var(--kui-colors-success-fg) / <alpha-value>);
+  --color-kui-success-hover: rgb(
+    var(--kui-colors-success-hover) / <alpha-value>
+  );
 
-  --color-kui-warning: rgb(var(--kui-colors-warning));
-  --color-kui-warning-fg: rgb(var(--kui-colors-warning-fg));
-  --color-kui-warning-hover: rgb(var(--kui-colors-warning-hover));
+  --color-kui-warning: rgb(var(--kui-colors-warning) / <alpha-value>);
+  --color-kui-warning-fg: rgb(var(--kui-colors-warning-fg) / <alpha-value>);
+  --color-kui-warning-hover: rgb(
+    var(--kui-colors-warning-hover) / <alpha-value>
+  );
 
-  --color-kui-info: rgb(var(--kui-colors-info));
-  --color-kui-info-fg: rgb(var(--kui-colors-info-fg));
-  --color-kui-info-hover: rgb(var(--kui-colors-info-hover));
-  --color-kui-white: rgb(var(--kui-colors-light));
-  --color-kui-black: rgb(var(--kui-colors-dark));
+  --color-kui-info: rgb(var(--kui-colors-info) / <alpha-value>);
+  --color-kui-info-fg: rgb(var(--kui-colors-info-fg) / <alpha-value>);
+  --color-kui-info-hover: rgb(var(--kui-colors-info-hover) / <alpha-value>);
+
+  --color-kui-white: rgb(var(--kui-colors-light) / <alpha-value>);
+  --color-kui-black: rgb(var(--kui-colors-dark) / <alpha-value>);
 
   /* Primitive tokens */
   --spacing-kui-1: var(--kui-spacing-1);
@@ -77,29 +90,8 @@
   --font-weight-kui-semibold: var(--kui-font-weights-semibold);
   --font-weight-kui-bold: var(--kui-font-weights-bold);
 
-  /* Animations */
-  --animate-kui-spin: var(--kui-animations-spin);
-  --animate-kui-fade-in: var(--kui-animations-fade-in);
-  --animate-kui-fade-out: var(--kui-animations-fade-out);
-  --animate-kui-scale-in: var(--kui-animations-scale-in);
-  --animate-kui-scale-out: var(--kui-animations-scale-out);
-  --animate-kui-slide-up: var(--kui-animations-slide-up);
-  --animate-kui-slide-down: var(--kui-animations-slide-down);
-  --animate-kui-slide-left: var(--kui-animations-slide-left);
-  --animate-kui-slide-right: var(--kui-animations-slide-right);
-  --animate-kui-slide-in-next: var(--kui-animations-slide-in-next);
-  --animate-kui-slide-in-prev: var(--kui-animations-slide-in-prev);
-  --animate-kui-bounce: var(--kui-animations-bounce);
-  --animate-kui-pulse: var(--kui-animations-pulse);
-  --animate-kui-shake: var(--kui-animations-shake);
-  --animate-kui-shimmer: var(--kui-animations-shimmer);
-  --animate-kui-expand: var(--kui-animations-expand);
-  --animate-kui-collapse: var(--kui-animations-collapse);
-  --animate-kui-ping: var(--kui-animations-ping);
-  --animate-kui-state-error: var(--kui-animations-state-error);
-  --animate-kui-state-success: var(--kui-animations-state-success);
-  --animate-kui-state-warning: var(--kui-animations-state-warning);
-
+  /* Shadows */
+  --shadow-kui-none: none;
   --shadow-kui-sm: 0 1px 2px rgb(var(--kui-colors-dark) / 0.25);
   --shadow-kui-md: 0 4px 12px rgb(var(--kui-colors-dark) / 0.35);
   --shadow-kui-lg: 0 8px 24px rgb(var(--kui-colors-dark) / 0.45);
