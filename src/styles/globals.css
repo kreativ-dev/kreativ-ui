@@ -6,51 +6,139 @@
 
 @theme inline {
   /* Semantic colors */
-  --color-kui-brand: rgb(var(--kui-colors-brand) / <alpha-value>);
-  --color-kui-brand-hover: rgb(var(--kui-colors-brand-hover) / <alpha-value>);
-  --color-kui-brand-fg: rgb(var(--kui-colors-brand-fg) / <alpha-value>);
-
-  --color-kui-surface: rgb(var(--kui-colors-surface) / <alpha-value>);
-  --color-kui-surface-raised: rgb(
-    var(--kui-colors-surface-raised) / <alpha-value>
+  --color-kui-brand: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-brand)) calc(100% * 1),
+    transparent
   );
-  --color-kui-surface-sunken: rgb(
-    var(--kui-colors-surface-sunken) / <alpha-value>
+  --color-kui-brand-hover: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-brand-hover)) calc(100% * 1),
+    transparent
   );
-  --color-kui-background: rgb(var(--kui-colors-background) / <alpha-value>);
-  --color-kui-overlay: rgb(var(--kui-colors-overlay) / <alpha-value>);
-
-  --color-kui-border: rgb(var(--kui-colors-border) / <alpha-value>);
-
-  --color-kui-text: rgb(var(--kui-colors-text) / <alpha-value>);
-  --color-kui-text-muted: rgb(var(--kui-colors-text-muted) / <alpha-value>);
-
-  --color-kui-destructive: rgb(var(--kui-colors-destructive) / <alpha-value>);
-  --color-kui-destructive-fg: rgb(
-    var(--kui-colors-destructive-fg) / <alpha-value>
-  );
-  --color-kui-destructive-hover: rgb(
-    var(--kui-colors-destructive-hover) / <alpha-value>
+  --color-kui-brand-fg: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-brand-fg)) calc(100% * 1),
+    transparent
   );
 
-  --color-kui-success: rgb(var(--kui-colors-success) / <alpha-value>);
-  --color-kui-success-fg: rgb(var(--kui-colors-success-fg) / <alpha-value>);
-  --color-kui-success-hover: rgb(
-    var(--kui-colors-success-hover) / <alpha-value>
+  --color-kui-surface: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-surface)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-surface-raised: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-surface-raised)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-surface-sunken: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-surface-sunken)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-background: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-background)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-overlay: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-overlay)) calc(100% * 1),
+    transparent
   );
 
-  --color-kui-warning: rgb(var(--kui-colors-warning) / <alpha-value>);
-  --color-kui-warning-fg: rgb(var(--kui-colors-warning-fg) / <alpha-value>);
-  --color-kui-warning-hover: rgb(
-    var(--kui-colors-warning-hover) / <alpha-value>
+  --color-kui-border: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-border)) calc(100% * 1),
+    transparent
   );
 
-  --color-kui-info: rgb(var(--kui-colors-info) / <alpha-value>);
-  --color-kui-info-fg: rgb(var(--kui-colors-info-fg) / <alpha-value>);
-  --color-kui-info-hover: rgb(var(--kui-colors-info-hover) / <alpha-value>);
+  --color-kui-text: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-text)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-text-muted: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-text-muted)) calc(100% * 1),
+    transparent
+  );
 
-  --color-kui-white: rgb(var(--kui-colors-light) / <alpha-value>);
-  --color-kui-black: rgb(var(--kui-colors-dark) / <alpha-value>);
+  --color-kui-destructive: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-destructive)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-destructive-fg: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-destructive-fg)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-destructive-hover: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-destructive-hover)) calc(100% * 1),
+    transparent
+  );
+
+  --color-kui-success: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-success)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-success-fg: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-success-fg)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-success-hover: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-success-hover)) calc(100% * 1),
+    transparent
+  );
+
+  --color-kui-warning: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-warning)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-warning-fg: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-warning-fg)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-warning-hover: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-warning-hover)) calc(100% * 1),
+    transparent
+  );
+
+  --color-kui-info: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-info)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-info-fg: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-info-fg)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-info-hover: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-info-hover)) calc(100% * 1),
+    transparent
+  );
+
+  --color-kui-white: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-light)) calc(100% * 1),
+    transparent
+  );
+  --color-kui-black: color-mix(
+    in srgb,
+    rgb(var(--kui-colors-dark)) calc(100% * 1),
+    transparent
+  );
 
   /* Primitive tokens */
   --spacing-kui-1: var(--kui-spacing-1);
