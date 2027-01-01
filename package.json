@@ -21,6 +21,7 @@
   },
   "sideEffects": [
     "./dist/styles/index.css",
+    "./dist/styles/theme.css",
     "./dist/core.js"
   ],
   "keywords": [
@@ -80,6 +81,7 @@
     "./styles/index.css": {
       "default": "./dist/styles/index.css"
     },
+    "./theme.css": "./dist/styles/theme.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -89,7 +91,7 @@
     "dev": "vite --port 5174",
     "test": "vitest",
     "build": "tsup && npm run build:css",
-    "build:css": "npx @tailwindcss/cli -i ./src/styles/index.css -o ./dist/styles/index.css --minify",
+    "build:css": "npx @tailwindcss/cli -i ./src/styles/index.css -o ./dist/styles/index.css --minify && node -e \"require('fs').copyFileSync('src/styles/theme.css','dist/styles/theme.css')\"",
     "postbuild": "node scripts/add-use-client.mjs"
   },
   "peerDependencies": {
