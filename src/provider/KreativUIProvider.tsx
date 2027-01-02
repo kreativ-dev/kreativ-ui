@@ -6,6 +6,7 @@ import {
   useMemo,
   useState,
   type ReactNode,
+  useSyncExternalStore,
 } from "react";
 
 import { isDev } from "@/utils/env";
@@ -100,21 +101,20 @@ export interface UIProviderProps {
   style?: React.CSSProperties;
 }
 
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+function subscribe(onChange: () => void) {
+  const media = window.matchMedia(DARK_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
 function useSystemPrefersDark() {
-  const [prefersDark, setPrefersDark] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const update = () => setPrefersDark(mediaQuery.matches);
-
-    update();
-    mediaQuery.addEventListener("change", update);
-
-    return () => mediaQuery.removeEventListener("change", update);
-  }, []);
-
-  return prefersDark;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(DARK_QUERY).matches,
+    () => false,
+  );
 }
 
 /**
